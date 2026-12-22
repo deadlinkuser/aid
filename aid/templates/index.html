@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="{{ lang }}" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ t.app_title }}</title>
+  <style>
+    :root { --bg:#0f172a; --surface:#1e293b; --surface-2:#273549; --border:#334155; --text:#f8fafc; --muted:#94a3b8; --primary:#2563eb; --ok-bg:rgba(14,165,233,.16); --ok-fg:#38bdf8; --stop-bg:rgba(245,158,11,.16); --stop-fg:#fbbf24; }
+    [data-theme="light"] { --bg:#f1f5f9; --surface:#ffffff; --surface-2:#e2e8f0; --border:#cbd5e1; --text:#0f172a; --muted:#475569; --primary:#1d4ed8; --ok-bg:rgba(2,132,199,.14); --ok-fg:#0369a1; --stop-bg:rgba(217,119,6,.15); --stop-fg:#b45309; }
+    * { box-sizing:border-box; }
+    body { margin:0; font-family:system-ui,-apple-system,sans-serif; background:var(--bg); color:var(--text); line-height:1.45; }
+    header { background:var(--surface); border-bottom:1px solid var(--border); padding:1rem 1.5rem; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:1rem; }
+    .brand { display:flex; align-items:center; gap:.85rem; }
+    .brand svg { width:42px; height:42px; flex-shrink:0; }
+    .brand h1 { margin:0; font-size:1.25rem; }
+    .brand p { margin:0; font-size:.88rem; color:var(--muted); }
+    .toolbar { display:flex; flex-wrap:wrap; align-items:center; gap:.6rem; }
+    button, .btn { border:1px solid var(--border); background:var(--surface-2); color:var(--text); padding:.5rem .85rem; border-radius:8px; font-size:.9rem; font-weight:600; cursor:pointer; text-decoration:none; display:inline-flex; align-items:center; gap:.4rem; }
+    button:hover, .btn:hover { filter:brightness(1.08); }
+    .btn-primary { background:var(--primary); border-color:var(--primary); color:#fff; }
+    main { max-width:1280px; margin:1.5rem auto; padding:0 1.25rem; }
+    #opsPanel { display:none; margin-bottom:1.5rem; background:var(--surface); border:1px solid var(--border); border-radius:14px; padding:1rem 1.25rem; }
+    #opsPanel.open { display:block; }
+    .ops-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(345px,1fr)); gap:1rem; }
+    .ops-col { background:var(--bg); border:1px solid var(--border); border-radius:10px; padding:.9rem; max-height:260px; overflow-y:auto; }
+    .ops-col h3 { margin:0 0 .7rem; font-size:.98rem; color:var(--muted); }
+    .bar-wrap { margin-bottom:.75rem; }
+    .bar-label { display:flex; justify-content:space-between; font-size:.86rem; margin-bottom:.25rem; }
+    .bar-track { height:9px; background:var(--surface-2); border-radius:99px; overflow:hidden; }
+    .bar-fill { height:100%; background:var(--primary); border-radius:99px; }
+    .svc-row { display:flex; justify-content:space-between; align-items:center; padding:.45rem 0; border-bottom:1px solid var(--border); font-size:.88rem; }
+    .apps-scroll-area { max-height:74vh; overflow-y:auto; padding-right:.25rem; }
+    .apps-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(345px,1fr)); gap:1.1rem; }
+    .app-card { background:var(--surface); border:1px solid var(--border); border-radius:14px; padding:1.15rem; display:flex; flex-direction:column; justify-content:space-between; gap:1rem; }
+    .app-top { display:flex; align-items:center; gap:.85rem; }
+    .app-top img { width:46px; height:46px; border-radius:12px; object-fit:cover; background:var(--surface-2); flex-shrink:0; }
+    .app-name { margin:0; font-size:1.1rem; }
+    .badge { font-size:.8rem; font-weight:700; padding:.35rem .65rem; border-radius:8px; white-space:nowrap; display:inline-flex; align-items:center; }
+    .badge-running { background:var(--ok-bg); color:var(--ok-fg); }
+    .badge-stopped { background:var(--stop-bg); color:var(--stop-fg); }
+    .app-actions { display:flex; flex-wrap:wrap; align-items:center; gap:.45rem; }
+    .app-actions .btn-primary { flex:1; justify-content:center; }
+    dialog { background:var(--surface); color:var(--text); border:1px solid var(--border); border-radius:14px; padding:1.4rem; width:100%; max-width:440px; }
+    dialog::backdrop { background:rgba(0,0,0,.6); }
+    dialog label { display:block; font-size:.88rem; margin-top:.75rem; font-weight:600; }
+    dialog input { width:100%; padding:.6rem; margin-top:.3rem; border-radius:8px; border:1px solid var(--border); background:var(--bg); color:var(--text); }
+    .modal-btns { display:flex; justify-content:flex-end; gap:.6rem; margin-top:1.2rem; }
+    footer { max-width:1280px; margin:2rem auto 1.5rem; padding:0 1.25rem; font-size:.86rem; color:var(--muted); display:flex; flex-wrap:wrap; justify-content:space-between; gap:.75rem; }
+    footer a { color:var(--ok-fg); }
+    #toast { position:fixed; bottom:1.25rem; right:1.25rem; background:var(--surface-2); border:1px solid var(--primary); color:var(--text); padding:.75rem 1rem; border-radius:10px; display:none; z-index:99; font-size:.9rem; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <svg viewBox="0 0 64 64" fill="none"><rect width="64" height="64" rx="14" fill="#1D4ED8"/><rect x="14" y="14" width="15" height="15" rx="4" fill="#FFF"/><rect x="35" y="14" width="15" height="15" rx="4" fill="#93C5FD"/><rect x="14" y="35" width="15" height="15" rx="4" fill="#93C5FD"/><rect x="35" y="35" width="15" height="15" rx="4" fill="#FFF"/></svg>
+      <div><h1>{{ t.app_title }}</h1><p>{{ t.subtitle }}</p></div>
+    </div>
+    <div class="toolbar">
+      <button id="opsBtn" onclick="toggleOps()">📊 {{ t.ops_toggle }}: <span id="opsState">OFF</span></button>
+      <button id="throttleBtn" onclick="toggleThrottle()">🐢 Quiet Mode: <span id="throttleState">OFF</span></button>
+      <button class="btn-primary" onclick="document.getElementById('addModal').showModal()">{{ t.add_app_btn }}</button>
+      <button onclick="openUpdateModal('aid', 'AID Hub')">🔄 {{ t.check_updates }}</button>
+      <button onclick="switchLang()">🌐 {{ "DE" if lang == "en" else "EN" }}</button>
+      <button onclick="toggleTheme()">🌓 {{ t.theme_toggle }}</button>
+      {% if auth_enabled %}<a class="btn" href="/logout">{{ t.logout }}</a>{% endif %}
+    </div>
+  </header>
+  <main>
+    <section id="opsPanel"><div class="ops-grid"><div class="ops-col"><h3>{{ t.ops_system_title }}</h3><div id="opsSystemBody">Loading...</div></div><div class="ops-col"><h3>{{ t.ops_services_title }}</h3><div id="opsServicesBody">Loading...</div></div></div></section>
+    <div class="apps-scroll-area"><div class="apps-grid" id="appsGrid"></div></div>
+  </main>
+  <dialog id="addModal"><form method="dialog" onsubmit="saveOutsideApp(event)"><h2 style="margin-top:0">{{ t.modal_title }}</h2><label>{{ t.modal_name }}</label><input id="newAppName" required placeholder="Home Assistant"><label>{{ t.modal_url }}</label><input id="newAppUrl" required placeholder=":8123"><label>{{ t.modal_desc }}</label><input id="newAppDesc" placeholder="Smart home controls"><label>{{ t.modal_icon }}</label><input id="newAppIcon" placeholder="Optional image path or link"><div class="modal-btns"><button type="button" onclick="document.getElementById('addModal').close()">{{ t.modal_cancel }}</button><button type="submit" class="btn-primary">{{ t.modal_save }}</button></div></form></dialog>
+  <dialog id="updateModal"><h2 id="updTitle" style="margin-top:0">Check for Updates</h2><p id="updBody" style="color:var(--muted)">Checking...</p><div class="modal-btns"><button type="button" onclick="document.getElementById('updateModal').close()">Close</button><button type="button" id="updActionBtn" class="btn-primary" style="display:none">Upgrade Now</button></div></dialog>
+  <footer><span>AID v{{ version }} — Simple home server hub</span><span>{{ t.feedback_prompt }}: <a href="#" onclick="openBlindEmail(event)">✉️ Email Feedback</a> &nbsp;|&nbsp; <a id="fbLink" href="#" target="_blank" rel="noopener">GitHub Feedback Form</a></span></footer>
+  <div id="toast" role="status"></div>
+  <script>
+    const LANG = "{{ lang }}";
+    const T = {{ t | tojson }};
+    let opsOpen = localStorage.getItem("aid_ops_open") === "1";
+    let quietOn = localStorage.getItem("aid_quiet") === "1";
+    document.getElementById("fbLink").href = "https://github.com";
+
+    
+    const APP_SVGS = {
+      jellyfin: `<svg viewBox="0 0 64 64" width="44" height="44" style="flex-shrink:0"><rect width="64" height="64" rx="12" fill="#6D28D9"/><path d="M32 13C24 13 13 41 17 47C21 53 43 53 47 47C51 41 40 13 32 13Z" stroke="#FFF" stroke-width="4" fill="#A78BFA" fill-opacity="0.35"/><polygon points="28,26 40,33 28,40" fill="#FFF"/></svg>`,
+      abr: `<svg viewBox="0 0 64 64" width="44" height="44" style="flex-shrink:0"><rect width="64" height="64" rx="12" fill="#0F766E"/><rect x="13" y="21" width="38" height="22" rx="5" stroke="#FFF" stroke-width="3.5" fill="none"/><path d="M21 32H37M32 27L37 32L32 37" stroke="#5EEAD4" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+      ave: `<svg viewBox="0 0 64 64" width="44" height="44" style="flex-shrink:0"><rect width="64" height="64" rx="12" fill="#B45309"/><rect x="14" y="18" width="36" height="28" rx="4" stroke="#FFF" stroke-width="3.5" fill="none"/><polygon points="27,25 40,32 27,39" fill="#FDE68A"/></svg>`,
+      avf: `<svg viewBox="0 0 64 64" width="44" height="44" style="flex-shrink:0"><rect width="64" height="64" rx="12" fill="#0369A1"/><circle cx="29" cy="29" r="12" stroke="#FFF" stroke-width="3.5" fill="none"/><line x1="38" y1="38" x2="49" y2="49" stroke="#7DD3FC" stroke-width="4" stroke-linecap="round"/></svg>`,
+      custom: `<svg viewBox="0 0 64 64" width="44" height="44" style="flex-shrink:0"><rect width="64" height="64" rx="12" fill="#334155"/><circle cx="32" cy="32" r="16" stroke="#FFF" stroke-width="3.5" fill="none"/><path d="M16 32H48M32 16C37 21 37 43 32 48M32 16C27 21 27 43 32 48" stroke="#94A3B8" stroke-width="2.5" fill="none"/></svg>`
+    };
+
+    function toast(msg) { const el = document.getElementById("toast"); el.textContent = msg; el.style.display = "block"; setTimeout(() => { el.style.display = "none"; }, 3800); }
+    function resolveAppUrl(app) {
+      const h = window.location.hostname, p = window.location.protocol;
+      if (app.url) return app.url.startsWith(":") ? (p + "//" + h + app.url) : (app.url.startsWith("http") ? app.url : (p + "//" + app.url));
+      return app.port ? (p + "//" + h + ":" + app.port) : "#";
+    }
+
+    async function loadApps() {
+      const res = await fetch("/api/apps?lang=" + LANG);
+      const data = await res.json();
+      const grid = document.getElementById("appsGrid");
+      grid.innerHTML = "";
+      for (const app of data.apps) {
+        const isRun = app.state === "running";
+        const badge = `<span class="badge ${isRun ? "badge-running" : "badge-stopped"}">${isRun ? ("● " + T.status_running) : ("■ " + T.status_stopped)}</span>`;
+        const ctrl = app.can_control ? (isRun ? `<button onclick="controlContainer('${app.container_name}','stop')">⏹ ${T.stop_btn}</button>` : `<button onclick="controlContainer('${app.container_name}','start')">▶ ${T.start_btn}</button>`) : "";
+        const upd = app.managed ? `<button onclick="openUpdateModal('${app.id}','${app.name}')">⬆ ${T.update_app_btn}</button>` : "";
+        const del = !app.builtin ? `<button onclick="removeApp('${app.id}')">✕ ${T.remove_btn}</button>` : "";
+        const card = document.createElement("div");
+        card.className = "app-card";
+        card.innerHTML = `<div class="app-top">${APP_SVGS[app.id] || APP_SVGS.custom}<h2 class="app-name">${app.name}</h2></div><div class="app-actions"><a class="btn btn-primary" href="${resolveAppUrl(app)}" target="_blank" rel="noopener">↗ ${T.open_app}</a>${ctrl}${upd}${badge}${del}</div>`;
+        grid.appendChild(card);
+      }
+    }
+
+    async function controlContainer(name, action) {
+      toast(action.toUpperCase() + ": " + name + "...");
+      const res = await fetch("/api/container/" + encodeURIComponent(name) + "/" + action, { method: "POST" });
+      if (res.ok) { setTimeout(loadApps, 1800); if (opsOpen) setTimeout(loadOps, 1800); }
+    }
+
+    async function openUpdateModal(target, label) {
+      const dlg = document.getElementById("updateModal"), title = document.getElementById("updTitle"), body = document.getElementById("updBody"), btn = document.getElementById("updActionBtn");
+      title.textContent = label + " — Update"; body.textContent = "Checking for updates..."; btn.style.display = "none"; dlg.showModal();
+      try {
+        const res = await fetch("/api/version/" + encodeURIComponent(target));
+        const d = await res.json();
+        if (d.update_available) {
+          body.textContent = "Ready to update " + label + " (latest: v" + d.remote + "). Backups are saved automatically.";
+          btn.style.display = "inline-flex";
+          btn.onclick = async () => { btn.disabled = true; const r = await fetch("/api/upgrade/" + encodeURIComponent(target), { method: "POST" }); const o = await r.json(); body.textContent = o.message || "Upgrade started!"; btn.style.display = "none"; btn.disabled = false; };
+        } else { body.textContent = label + " is already up to date (v" + d.local + ")."; }
+      } catch (e) { body.textContent = "Could not check remote version right now."; }
+    }
+
+    async function saveOutsideApp(e) {
+      e.preventDefault();
+      const res = await fetch("/api/apps", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ name: document.getElementById("newAppName").value, url: document.getElementById("newAppUrl").value, description: document.getElementById("newAppDesc").value, icon: document.getElementById("newAppIcon").value }) });
+      if (res.ok) { document.getElementById("addModal").close(); e.target.reset(); toast("App added!"); loadApps(); }
+    }
+    async function removeApp(id) { await fetch("/api/apps/" + encodeURIComponent(id), { method: "DELETE" }); loadApps(); }
+
+    async function loadOps() {
+      const data = await (await fetch("/api/ops")).json();
+      const cpuPct = Math.min(100, Math.round((data.cpu.load1 / data.cpu.cores) * 100));
+      let sysHtml = `<div class="bar-wrap"><div class="bar-label"><span>${T.cpu_load}</span><span>${data.cpu.load1} (${data.cpu.cores} cores)</span></div><div class="bar-track"><div class="bar-fill" style="width:${cpuPct}%"></div></div></div><div class="bar-wrap"><div class="bar-label"><span>${T.memory_usage}</span><span>${data.memory.used_gb} / ${data.memory.total_gb} GB (${data.memory.pct}%)</span></div><div class="bar-track"><div class="bar-fill" style="width:${data.memory.pct}%"></div></div></div><div style="font-size:.85rem;font-weight:600;margin:.6rem 0 .35rem;color:var(--muted)">${T.storage_mounts}</div>`;
+      for (const m of data.mounts) sysHtml += `<div class="bar-wrap"><div class="bar-label"><span>${m.path}</span><span>${m.used_gb} / ${m.total_gb} GB (${m.pct}%)</span></div><div class="bar-track"><div class="bar-fill" style="width:${m.pct}%"></div></div></div>`;
+      document.getElementById("opsSystemBody").innerHTML = sysHtml;
+      document.getElementById("opsServicesBody").innerHTML = !data.containers.length ? `<div style="color:var(--muted);font-size:.88rem">No active containers detected.</div>` : data.containers.map(c => `<div class="svc-row"><span><strong>${c.name}</strong></span><span>${c.state === "running" ? ("● " + c.uptime) : ("■ " + T.status_stopped)}</span></div>`).join("");
+    }
+
+    function toggleOps() { opsOpen = !opsOpen; localStorage.setItem("aid_ops_open", opsOpen ? "1" : "0"); applyOpsState(); }
+    function applyOpsState() { const p = document.getElementById("opsPanel"), l = document.getElementById("opsState"); if (opsOpen) { p.classList.add("open"); l.textContent = "ON"; loadOps(); } else { p.classList.remove("open"); l.textContent = "OFF"; } }
+    function applyThrottleState() { document.getElementById("throttleState").textContent = quietOn ? "ON" : "OFF"; }
+    async function toggleThrottle() { quietOn = !quietOn; localStorage.setItem("aid_quiet", quietOn ? "1" : "0"); applyThrottleState(); await fetch("/api/throttle/" + (quietOn ? "quiet" : "normal"), { method: "POST" }); toast(quietOn ? "Quiet Mode ON: background tools throttled." : "Quiet Mode OFF: normal speed."); }
+    function openBlindEmail(e) { e.preventDefault(); const a = ["deadlinkuser", "proton.me"].join("@"); window.location.href = "mailto:" + a + "?subject=" + encodeURIComponent("AID Feedback (v{{ version }})") + "&body=" + encodeURIComponent("App (AID / Jellyfin / ABR / AVE / AVF):\nIdea or issue:\n"); }
+    function switchLang() { window.location.href = "/?lang=" + (LANG === "en" ? "de" : "en"); }
+    function toggleTheme() { const r = document.documentElement, n = r.getAttribute("data-theme") === "dark" ? "light" : "dark"; r.setAttribute("data-theme", n); localStorage.setItem("aid_theme", n); }
+
+    const savedTheme = localStorage.getItem("aid_theme");
+    if (savedTheme) document.documentElement.setAttribute("data-theme", savedTheme);
+    applyThrottleState(); applyOpsState(); loadApps(); setInterval(() => { loadApps(); if (opsOpen) loadOps(); }, 10000);
+  </script>
+</body>
+</html>
