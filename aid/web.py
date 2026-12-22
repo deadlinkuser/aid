@@ -242,7 +242,7 @@ async def api_apps(request: Request, lang: str = "en"):
         state = cinfo["state"] if cinfo else ("running" if port and _port_open(port) else "stopped")
         uptime = cinfo["uptime"] if cinfo else ("Active" if state == "running" else "—")
         desc = item.get("description_de") if lang.startswith("de") and item.get("description_de") else item.get("description", "")
-        enriched.append({**item, "description": desc, "state": state, "uptime": uptime, "can_control": bool(cname)})
+        enriched.append({**item, "description": desc, "state": state, "uptime": uptime, "can_control": bool(cname), "installed": bool(cinfo is not None or (port and _port_open(port)))})
     return {"apps": enriched}
 
 @app.post("/api/apps")
@@ -274,6 +274,18 @@ async def api_delete_app(request: Request, app_id: str):
         raise HTTPException(status_code=401, detail="Unauthorized")
     _save_custom_apps([a for a in _load_custom_apps() if a.get("id") != app_id])
     return {"ok": True}
+
+@app.post("/api/wake/{target}")
+async def api_wake_app(target: str):
+    if not re.match(r"^[a-zA-Z0-9_.-]+$", target):
+        raise HTTPException(status_code=400, detail="Invalid target")
+    containers = _get_containers_map()
+    cinfo = containers.get(target.lower())
+    if cinfo is None:
+        return JSONResponse({"installed": False, "running": False}, status_code=404)
+    if cinfo["state"] != "running":
+        (DATA_DIR / ".control_requested").write_text(f"start:{target}\n", encoding="utf-8")
+    return JSONResponse({"installed": True, "running": cinfo["state"] == "running"}, headers={"Access-Control-Allow-Origin": "*"})
 
 @app.post("/api/container/{container_name}/{action}")
 async def api_container_action(request: Request, container_name: str, action: str):
@@ -310,7 +322,8 @@ async def api_trigger_upgrade(request: Request, target: str):
     if target_dir.exists():
         (target_dir / ".upgrade_requested").write_text(str(time.time()), encoding="utf-8")
         return {"ok": True, "message": f"{target.upper()} upgrade triggered!"}
-    return {"ok": True, "message": f"Run ~/{target}-install.sh --upgrade in terminal to complete upgrade."}
+    (DATA_DIR / ".control_requested").write_text(f"upgrade:{target}\n", encoding="utf-8")
+    return {"ok": True, "message": f"Upgrading {target.upper()} in the background now. Backups are saved automatically."}
 
 @app.get("/api/ops")
 async def api_ops(request: Request):
@@ -351,7 +364,7 @@ async def api_target_version(request: Request, target: str):
     repo_map = {"aid": "aid", "abr": "abr", "ave": "ave", "avf": "avf", "jellyfin": "easy-jellyfin-setup"}
     if target not in repo_map:
         return {"target": target, "local": "container", "remote": "latest image", "update_available": True, "can_one_click": True}
-    local_v = __version__ if target == "aid" else "installed"
+    local_v = __version__ if target == "aid" else ""
     remote_v, avail = local_v, (target != "aid")
     try:
         u = "https://github.com" + f"/repos/deadlinkuser/{repo_map[target]}/releases/latest"

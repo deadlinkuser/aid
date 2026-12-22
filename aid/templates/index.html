@@ -91,6 +91,28 @@
       custom: `<svg viewBox="0 0 64 64" width="44" height="44" style="flex-shrink:0"><rect width="64" height="64" rx="12" fill="#334155"/><circle cx="32" cy="32" r="16" stroke="#FFF" stroke-width="3.5" fill="none"/><path d="M16 32H48M32 16C37 21 37 43 32 48M32 16C27 21 27 43 32 48" stroke="#94A3B8" stroke-width="2.5" fill="none"/></svg>`
     };
 
+    
+    async function smartOpenCard(ev, app) {
+      const targetUrl = resolveAppUrl(app);
+      if (app.state === "running" || !app.container_name) return;
+      ev.preventDefault();
+      const dlg = document.getElementById("updateModal"), title = document.getElementById("updTitle"), body = document.getElementById("updBody"), btn = document.getElementById("updActionBtn");
+      title.textContent = "Starting " + app.name + "...";
+      body.textContent = "Starting " + app.name + " service — your new tab will open automatically as soon as it is ready.";
+      btn.style.display = "none";
+      dlg.showModal();
+      await fetch("/api/container/" + encodeURIComponent(app.container_name) + "/start", { method: "POST" });
+      for (let i = 0; i < 20; i++) {
+        await new Promise(r => setTimeout(r, 600));
+        try {
+          const ctrl = new AbortController(); setTimeout(() => ctrl.abort(), 450);
+          await fetch(targetUrl, { mode: "no-cors", signal: ctrl.signal });
+          dlg.close(); loadApps(); window.open(targetUrl, "_blank", "noopener"); return;
+        } catch (e) {}
+      }
+      body.textContent = app.name + " took longer than expected to wake up. Click Open again in a moment.";
+    }
+
     function toast(msg) { const el = document.getElementById("toast"); el.textContent = msg; el.style.display = "block"; setTimeout(() => { el.style.display = "none"; }, 3800); }
     function resolveAppUrl(app) {
       const h = window.location.hostname, p = window.location.protocol;
@@ -111,7 +133,7 @@
         const del = !app.builtin ? `<button onclick="removeApp('${app.id}')">✕ ${T.remove_btn}</button>` : "";
         const card = document.createElement("div");
         card.className = "app-card";
-        card.innerHTML = `<div class="app-top">${APP_SVGS[app.id] || APP_SVGS.custom}<h2 class="app-name">${app.name}</h2></div><div class="app-actions"><a class="btn btn-primary" href="${resolveAppUrl(app)}" target="_blank" rel="noopener">↗ ${T.open_app}</a>${ctrl}${upd}${badge}${del}</div>`;
+        card.innerHTML = `<div class="app-top">${APP_SVGS[app.id] || APP_SVGS.custom}<h2 class="app-name">${app.name}</h2></div><div class="app-actions"><a class="btn btn-primary" href="${resolveAppUrl(app)}" onclick="smartOpenCard(event, ${JSON.stringify(app).replace(/"/g, '&quot;')})">↗ ${T.open_app}</a>${ctrl}${upd}${badge}${del}</div>`;
         grid.appendChild(card);
       }
     }
@@ -129,7 +151,7 @@
         const res = await fetch("/api/version/" + encodeURIComponent(target));
         const d = await res.json();
         if (d.update_available) {
-          body.textContent = "Ready to update " + label + " (latest: v" + d.remote + "). Backups are saved automatically.";
+          body.textContent = "Ready to update " + label + " (latest" + (d.remote ? ": v" + d.remote : " release") + "). Backups are saved automatically.";
           btn.style.display = "inline-flex";
           btn.onclick = async () => { btn.disabled = true; const r = await fetch("/api/upgrade/" + encodeURIComponent(target), { method: "POST" }); const o = await r.json(); body.textContent = o.message || "Upgrade started!"; btn.style.display = "none"; btn.disabled = false; };
         } else { body.textContent = label + " is already up to date (v" + d.local + ")."; }
