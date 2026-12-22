@@ -156,7 +156,7 @@
     function applyOpsState() { const p = document.getElementById("opsPanel"), l = document.getElementById("opsState"); if (opsOpen) { p.classList.add("open"); l.textContent = "ON"; loadOps(); } else { p.classList.remove("open"); l.textContent = "OFF"; } }
     function applyThrottleState() { document.getElementById("throttleState").textContent = quietOn ? "ON" : "OFF"; }
     async function toggleThrottle() { quietOn = !quietOn; localStorage.setItem("aid_quiet", quietOn ? "1" : "0"); applyThrottleState(); await fetch("/api/throttle/" + (quietOn ? "quiet" : "normal"), { method: "POST" }); toast(quietOn ? "Quiet Mode ON: background tools throttled." : "Quiet Mode OFF: normal speed."); }
-    function openBlindEmail(e) { e.preventDefault(); const a = ["deadlinkuser", "proton.me"].join("@"); window.location.href = "mailto:" + a + "?subject=" + encodeURIComponent("AID Feedback (v{{ version }})") + "&body=" + encodeURIComponent("App (AID / Jellyfin / ABR / AVE / AVF):\nIdea or issue:\n"); }
+    function openBlindEmail(e) { e.preventDefault(); const a = ["deadlinkuser", "proton.me"].join("@"); window.open("mailto:" + a + "?subject=" + encodeURIComponent("AID Feedback (v{{ version }})") + "&body=" + encodeURIComponent("App (AID / Jellyfin / ABR / AVE / AVF):\nIdea or issue:\n"), "_blank", "noopener"); }
     function switchLang() { window.location.href = "/?lang=" + (LANG === "en" ? "de" : "en"); }
     function toggleTheme() { const r = document.documentElement, n = r.getAttribute("data-theme") === "dark" ? "light" : "dark"; r.setAttribute("data-theme", n); localStorage.setItem("aid_theme", n); }
 
