@@ -57,8 +57,8 @@
       <div><h1>{{ t.app_title }}</h1><p>{{ t.subtitle }}</p></div>
     </div>
     <div class="toolbar">
-      <button id="opsBtn" onclick="toggleOps()">📊 {{ t.ops_toggle }}: <span id="opsState">OFF</span></button>
-      <button id="throttleBtn" onclick="toggleThrottle()">🐢 Quiet Mode: <span id="throttleState">OFF</span></button>
+      <button id="opsBtn" onclick="toggleOps()" title="Show or hide live processor, memory, hard drive space, and running services.">📊 {{ t.ops_toggle }}: <span id="opsState">OFF</span></button>
+      <button id="throttleBtn" onclick="toggleThrottle()" title="Slows down background video and file tools so your computer stays fast and quiet for browsing, video calls, or watching movies.">🐢 Quiet Mode: <span id="throttleState">OFF</span></button>
       <button class="btn-primary" onclick="document.getElementById('addModal').showModal()">{{ t.add_app_btn }}</button>
       <button onclick="openUpdateModal('aid', 'AID Hub')">🔄 {{ t.check_updates }}</button>
       <button onclick="switchLang()">🌐 {{ "DE" if lang == "en" else "EN" }}</button>
