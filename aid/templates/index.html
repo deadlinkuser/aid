@@ -70,7 +70,8 @@
     <section id="opsPanel"><div class="ops-grid"><div class="ops-col"><h3>{{ t.ops_system_title }}</h3><div id="opsSystemBody">Loading...</div></div><div class="ops-col"><h3>{{ t.ops_services_title }}</h3><div id="opsServicesBody">Loading...</div></div></div></section>
     <div class="apps-scroll-area"><div class="apps-grid" id="appsGrid"></div></div>
   </main>
-  <dialog id="addModal"><form method="dialog" onsubmit="saveOutsideApp(event)"><h2 style="margin-top:0">{{ t.modal_title }}</h2><label>{{ t.modal_name }}</label><input id="newAppName" required placeholder="Home Assistant"><label>{{ t.modal_url }}</label><input id="newAppUrl" required placeholder=":8123"><label>{{ t.modal_desc }}</label><input id="newAppDesc" placeholder="Smart home controls"><label>{{ t.modal_icon }}</label><input id="newAppIcon" placeholder="Optional image path or link"><div class="modal-btns"><button type="button" onclick="document.getElementById('addModal').close()">{{ t.modal_cancel }}</button><button type="submit" class="btn-primary">{{ t.modal_save }}</button></div></form></dialog>
+  <dialog id="addModal"><form method="dialog" onsubmit="saveOutsideApp(event)"><h2 style="margin-top:0">{{ t.modal_title }}</h2><label>{{ t.modal_name }}</label><input id="newAppName" required placeholder="Home Assistant"><label>{{ t.modal_url }}</label><input id="newAppUrl" required placeholder=":8123"><label>Container Name (optional — enables Start/Stop & 1-Click Image Update)</label><input id="newAppContainer" placeholder="example: plex or my-test-app">
+      <label>{{ t.modal_desc }}</label><input id="newAppDesc" placeholder="Smart home controls"><label>{{ t.modal_icon }}</label><input id="newAppIcon" placeholder="Optional image path or link"><div class="modal-btns"><button type="button" onclick="document.getElementById('addModal').close()">{{ t.modal_cancel }}</button><button type="submit" class="btn-primary">{{ t.modal_save }}</button></div></form></dialog>
   <dialog id="updateModal"><h2 id="updTitle" style="margin-top:0">Check for Updates</h2><p id="updBody" style="color:var(--muted)">Checking...</p><div class="modal-btns"><button type="button" onclick="document.getElementById('updateModal').close()">Close</button><button type="button" id="updActionBtn" class="btn-primary" style="display:none">Upgrade Now</button></div></dialog>
   <footer><span>AID v{{ version }} — Simple home server hub</span><span>{{ t.feedback_prompt }}: <a href="#" onclick="openBlindEmail(event)">✉️ Email Feedback</a> &nbsp;|&nbsp; <a id="fbLink" href="#" target="_blank" rel="noopener">GitHub Feedback Form</a></span></footer>
   <div id="toast" role="status"></div>
@@ -106,7 +107,7 @@
         const isRun = app.state === "running";
         const badge = `<span class="badge ${isRun ? "badge-running" : "badge-stopped"}">${isRun ? ("● " + T.status_running) : ("■ " + T.status_stopped)}</span>`;
         const ctrl = app.can_control ? (isRun ? `<button onclick="controlContainer('${app.container_name}','stop')">⏹ ${T.stop_btn}</button>` : `<button onclick="controlContainer('${app.container_name}','start')">▶ ${T.start_btn}</button>`) : "";
-        const upd = app.managed ? `<button onclick="openUpdateModal('${app.id}','${app.name}')">⬆ ${T.update_app_btn}</button>` : "";
+        const upd = app.managed ? `<button onclick="openUpdateModal('${app.container_name || app.id}','${app.name}')">⬆ ${T.update_app_btn}</button>` : "";
         const del = !app.builtin ? `<button onclick="removeApp('${app.id}')">✕ ${T.remove_btn}</button>` : "";
         const card = document.createElement("div");
         card.className = "app-card";
@@ -137,7 +138,7 @@
 
     async function saveOutsideApp(e) {
       e.preventDefault();
-      const res = await fetch("/api/apps", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ name: document.getElementById("newAppName").value, url: document.getElementById("newAppUrl").value, description: document.getElementById("newAppDesc").value, icon: document.getElementById("newAppIcon").value }) });
+      const res = await fetch("/api/apps", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ name: document.getElementById("newAppName").value, url: document.getElementById("newAppUrl").value, container_name: document.getElementById("newAppContainer").value, description: document.getElementById("newAppDesc").value, icon: document.getElementById("newAppIcon").value }) });
       if (res.ok) { document.getElementById("addModal").close(); e.target.reset(); toast("App added!"); loadApps(); }
     }
     async function removeApp(id) { await fetch("/api/apps/" + encodeURIComponent(id), { method: "DELETE" }); loadApps(); }

@@ -252,6 +252,7 @@ async def api_add_app(request: Request):
     body = await request.json()
     name = str(body.get("name", "")).strip()
     raw_url = str(body.get("url", "")).strip()
+    cname = re.sub(r"[^a-zA-Z0-9_.-]", "", str(body.get("container_name", "")).strip())
     desc = str(body.get("description", "")).strip() or "Custom outside application"
     icon = str(body.get("icon", "")).strip() or "/static/icons/custom.svg"
     if not name or not raw_url:
@@ -262,7 +263,7 @@ async def api_add_app(request: Request):
         if m:
             port = int(m.group(1))
     custom = _load_custom_apps()
-    new_entry = {"id": f"custom-{secrets.token_hex(4)}", "name": name, "container_name": "", "port": port, "url": raw_url, "icon": icon, "description": desc, "managed": False, "builtin": False}
+    new_entry = {"id": f"custom-{secrets.token_hex(4)}", "name": name, "container_name": cname, "port": port, "url": raw_url, "icon": icon, "description": desc, "managed": bool(cname), "builtin": False}
     custom.append(new_entry)
     _save_custom_apps(custom)
     return {"ok": True, "app": new_entry}
@@ -297,8 +298,11 @@ async def api_throttle(request: Request, mode: str):
 async def api_trigger_upgrade(request: Request, target: str):
     if not _is_authenticated(request):
         raise HTTPException(status_code=401, detail="Unauthorized")
-    if target not in {"aid", "abr", "ave", "avf", "jellyfin"}:
+    if not re.match(r"^[a-zA-Z0-9_.-]+$", target):
         raise HTTPException(status_code=400, detail="Unknown target")
+    if target not in {"aid", "abr", "ave", "avf", "jellyfin"}:
+        (DATA_DIR / ".control_requested").write_text(f"update:{target}\n", encoding="utf-8")
+        return {"ok": True, "message": f"Pulling latest image and restarting {target}..."}
     if target == "aid":
         (DATA_DIR / ".upgrade_requested").write_text(str(time.time()), encoding="utf-8")
         return {"ok": True, "message": "AID hub upgrade requested. Refresh in ~15 seconds."}
@@ -346,7 +350,7 @@ async def api_target_version(request: Request, target: str):
         raise HTTPException(status_code=401, detail="Unauthorized")
     repo_map = {"aid": "aid", "abr": "abr", "ave": "ave", "avf": "avf", "jellyfin": "easy-jellyfin-setup"}
     if target not in repo_map:
-        raise HTTPException(status_code=400, detail="Unknown target")
+        return {"target": target, "local": "container", "remote": "latest image", "update_available": True, "can_one_click": True}
     local_v = __version__ if target == "aid" else "installed"
     remote_v, avail = local_v, (target != "aid")
     try:
