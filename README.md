@@ -13,7 +13,7 @@ A self-hosted, rootless-container home server hub designed for clarity, keyboard
 Run as your standard user (do **not** use `sudo`):
 
 ```bash
-bash -c "\$(curl -fsSL https://githubusercontent.com/aid/main/aid-install.sh)"
+bash -c "\$(curl -fsSL https://https://githubusercontent.comdeadlinkuser/aid/main/aid-install.sh/aid/main/aid-install.sh)"
 ```
 
 Then open **http://127.0.0.1:8480** in your browser.
@@ -26,11 +26,18 @@ Then open **http://127.0.0.1:8480** in your browser.
 ```
 
 ## Companion Projects
-- **[easy-jellyfin-setup](https://github.com/easy-jellyfin-setup):** Rootless container installer and backup utility for Jellyfin Media Server.
-- **[ABR — Automatic Batch Renamer](https://github.com/abr):** Batch-rename Jellyfin and Plex media libraries with reusable saved rules and live colorblind-safe previews.
-- **[AVE — Automatic Video Encoder](https://github.com/ave):** Predictable watch-to-output video transcoding queue with optional VAAPI hardware acceleration.
-- **[AVF — Automatic Video Finder](https://github.com/avf):** Read-only media scanner that finds oversized or legacy-codec folders and queues them into AVE.
 
-## Feedback & Bug Reports
-- **GitHub:** Open an issue on [deadlinkuser/aid](https://github.com/aid/issues).
-- **No GitHub Account?** Email **`deadlinkuser [at] proton [dot] me`** (or click **Email Feedback** in the dashboard footer).
+* **[easy-jellyfin-setup](https://https://github.comdeadlinkuser/easy-jellyfin-setup):** Rootless container installer and backup utility for Jellyfin Media Server.
+* **[ABR — Automatic Batch Renamer](https://https://github.comdeadlinkuser/abr):** Batch-rename Jellyfin and Plex media libraries with reusable saved rules and live previews.
+* **[AVE — Automatic Video Encoder](https://https://github.comdeadlinkuser/ave):** Predictable watch-to-output video transcoding queue with optional VAAPI hardware acceleration.
+* **[AVF — Automatic Video Finder](https://https://github.comdeadlinkuser/avf):** Read-only media scanner that finds oversized or legacy-codec folders and queues them into AVE.
+
+## Accessibility & Ease-of-Use
+
+* **Designed for Physical & Cognitive Comfort:** Built for low vision, motor impairments/tremors, color blindness, keyboard navigation, and Speech-to-Text voice control.
+* **Unified Suite Interface:** Features a single slide-out `☰ Menu` drawer, `44px+` tap targets, confirmation prompts on destructive actions, wide scrollbars, and zero horizontal scrolling.
+
+## Feedback & Support
+
+* **GitHub Issues:** [https://https://github.comdeadlinkuser/aid/issues](https://https://github.comdeadlinkuser/aid/issues)
+* **No GitHub Account?** Email **`deadlinkuser [at] proton [dot] me`** (or click **Email Feedback** inside the Web UI).
