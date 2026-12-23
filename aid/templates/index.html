@@ -8,20 +8,31 @@
     :root { --bg:#0f172a; --surface:#1e293b; --surface-2:#273549; --border:#334155; --text:#f8fafc; --muted:#94a3b8; --primary:#2563eb; --ok-bg:rgba(14,165,233,.16); --ok-fg:#38bdf8; --stop-bg:rgba(245,158,11,.16); --stop-fg:#fbbf24; }
     [data-theme="light"] { --bg:#f1f5f9; --surface:#ffffff; --surface-2:#e2e8f0; --border:#cbd5e1; --text:#0f172a; --muted:#475569; --primary:#1d4ed8; --ok-bg:rgba(2,132,199,.14); --ok-fg:#0369a1; --stop-bg:rgba(217,119,6,.15); --stop-fg:#b45309; }
     * { box-sizing:border-box; }
-    body { margin:0; font-family:system-ui,-apple-system,sans-serif; background:var(--bg); color:var(--text); line-height:1.45; }
+    html, body { margin:0; overflow-x:hidden; max-width:100vw; font-family:system-ui,-apple-system,sans-serif; background:var(--bg); color:var(--text); line-height:1.45; }
+    .btn-update-ready { background:#d97706 !important; border-color:#f59e0b !important; color:#ffffff !important; }
     header { background:var(--surface); border-bottom:1px solid var(--border); padding:1rem 1.5rem; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:1rem; }
     .brand { display:flex; align-items:center; gap:.85rem; }
     .brand svg { width:42px; height:42px; flex-shrink:0; }
     .brand h1 { margin:0; font-size:1.25rem; }
     .brand p { margin:0; font-size:.88rem; color:var(--muted); }
     .toolbar { display:flex; flex-wrap:wrap; align-items:center; gap:.6rem; }
-    button, .btn { border:1px solid var(--border); background:var(--surface-2); color:var(--text); padding:.5rem .85rem; border-radius:8px; font-size:.9rem; font-weight:600; cursor:pointer; text-decoration:none; display:inline-flex; align-items:center; gap:.4rem; }
+    button, .btn { min-height: 44px; border:1px solid var(--border); background:var(--surface-2); color:var(--text); padding:.55rem .9rem; border-radius:8px; font-size:.92rem; font-weight:600; cursor:pointer; text-decoration:none; display:inline-flex; align-items:center; gap:.45rem; }
+    .drawer-bg { display:none; position:fixed; inset:0; background:rgba(2,6,23,.72); z-index:90; }
+    .drawer-bg.open { display:block; }
+    .drawer { position:fixed; top:0; right:-400px; width:min(380px,92vw); height:100vh; background:var(--surface); border-left:1px solid var(--border); padding:1.15rem; overflow-y:auto; z-index:100; transition:right .2s ease; display:flex; flex-direction:column; gap:.9rem; }
+    .drawer.open { right:0; }
+    .drawer-box { background:var(--bg); border:1px solid var(--border); border-radius:10px; padding:.85rem; display:flex; flex-direction:column; gap:.6rem; }
+    .drawer-box label { font-size:.85rem; color:var(--muted); display:flex; flex-direction:column; gap:.3rem; }
+    .drawer-box input, .drawer-box select { min-height:44px; padding:.5rem .65rem; border-radius:8px; border:1px solid var(--border); background:var(--surface); color:var(--text); font-size:.92rem; }
+    body.sb-wide * { scrollbar-width: auto; }
+    body.sb-wide ::-webkit-scrollbar { width: 16px; }
+    body.sb-wide ::-webkit-scrollbar-thumb { background: #475569; border-radius: 6px; border: 2px solid var(--bg); }
     button:hover, .btn:hover { filter:brightness(1.08); }
     .btn-primary { background:var(--primary); border-color:var(--primary); color:#fff; }
     main { max-width:1280px; margin:1.5rem auto; padding:0 1.25rem; }
     #opsPanel { display:none; margin-bottom:1.5rem; background:var(--surface); border:1px solid var(--border); border-radius:14px; padding:1rem 1.25rem; }
     #opsPanel.open { display:block; }
-    .ops-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(345px,1fr)); gap:1rem; }
+    .ops-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(280px,1fr)); gap:1rem; }
     .ops-col { background:var(--bg); border:1px solid var(--border); border-radius:10px; padding:.9rem; max-height:260px; overflow-y:auto; }
     .ops-col h3 { margin:0 0 .7rem; font-size:.98rem; color:var(--muted); }
     .bar-wrap { margin-bottom:.75rem; }
@@ -30,7 +41,7 @@
     .bar-fill { height:100%; background:var(--primary); border-radius:99px; }
     .svc-row { display:flex; justify-content:space-between; align-items:center; padding:.45rem 0; border-bottom:1px solid var(--border); font-size:.88rem; }
     .apps-scroll-area { max-height:74vh; overflow-y:auto; padding-right:.25rem; }
-    .apps-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(345px,1fr)); gap:1.1rem; }
+    .apps-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(280px,1fr)); gap:1.1rem; }
     .app-card { background:var(--surface); border:1px solid var(--border); border-radius:14px; padding:1.15rem; display:flex; flex-direction:column; justify-content:space-between; gap:1rem; }
     .app-top { display:flex; align-items:center; gap:.85rem; }
     .app-top img { width:46px; height:46px; border-radius:12px; object-fit:cover; background:var(--surface-2); flex-shrink:0; }
@@ -57,13 +68,9 @@
       <div><h1>{{ t.app_title }}</h1><p>{{ t.subtitle }}</p></div>
     </div>
     <div class="toolbar">
-      <button id="opsBtn" onclick="toggleOps()" title="Show or hide live processor, memory, hard drive space, and running services.">📊 {{ t.ops_toggle }}: <span id="opsState">OFF</span></button>
-      <button id="throttleBtn" onclick="toggleThrottle()" title="Slows down background video and file tools so your computer stays fast and quiet for browsing, video calls, or watching movies.">🐢 Quiet Mode: <span id="throttleState">OFF</span></button>
-      <button class="btn-primary" onclick="document.getElementById('addModal').showModal()">{{ t.add_app_btn }}</button>
-      <button onclick="openUpdateModal('aid', 'AID Hub')">🔄 {{ t.check_updates }}</button>
-      <button onclick="switchLang()">🌐 {{ "DE" if lang == "en" else "EN" }}</button>
-      <button onclick="toggleTheme()">🌓 {{ t.theme_toggle }}</button>
-      {% if auth_enabled %}<a class="btn" href="/logout">{{ t.logout }}</a>{% endif %}
+      <button id="opsBtn" onclick="toggleOps()" aria-label="Toggle Running Operations Summary" title="Show or hide live processor, memory, hard drive space, and running services.">📊 {{ t.ops_toggle }}: <span id="opsState">OFF</span></button>
+      <button id="throttleBtn" onclick="toggleThrottle()" aria-label="Toggle Quiet Mode" title="Slows down background video and file tools so your computer stays fast and quiet.">🐢 Quiet Mode: <span id="throttleState">OFF</span></button>
+      <button id="menuBtn" class="btn-primary" aria-expanded="false" aria-controls="aidDrawer" onclick="toggleMenu(true)" title="Open settings, add app, language, updates, and security options">☰ Menu</button>
     </div>
   </header>
   <main>
@@ -77,6 +84,7 @@
   <div id="toast" role="status"></div>
   <script>
     const LANG = "{{ lang }}";
+    let UPDATE_MAP = {};
     const T = {{ t | tojson }};
     let opsOpen = localStorage.getItem("aid_ops_open") === "1";
     let quietOn = localStorage.getItem("aid_quiet") === "1";
@@ -120,6 +128,19 @@
       return app.port ? (p + "//" + h + ":" + app.port) : "#";
     }
 
+    async function checkAutoBadges() {
+      try {
+        const r = await fetch("/api/updates-summary");
+        if (!r.ok) return;
+        const d = await r.json();
+        UPDATE_MAP = d.updates || {};
+        if (UPDATE_MAP.aid?.available) {
+          const mb = document.getElementById("menuBtn");
+          if (mb) mb.textContent = "☰ Menu ●";
+        }
+        loadApps();
+      } catch (e) {}
+    }
     async function loadApps() {
       const res = await fetch("/api/apps?lang=" + LANG);
       const data = await res.json();
@@ -128,12 +149,12 @@
       for (const app of data.apps) {
         const isRun = app.state === "running";
         const badge = `<span class="badge ${isRun ? "badge-running" : "badge-stopped"}">${isRun ? ("● " + T.status_running) : ("■ " + T.status_stopped)}</span>`;
-        const ctrl = app.can_control ? (isRun ? `<button onclick="controlContainer('${app.container_name}','stop')">⏹ ${T.stop_btn}</button>` : `<button onclick="controlContainer('${app.container_name}','start')">▶ ${T.start_btn}</button>`) : "";
-        const upd = app.managed ? `<button onclick="openUpdateModal('${app.container_name || app.id}','${app.name}')">⬆ ${T.update_app_btn}</button>` : "";
-        const del = !app.builtin ? `<button onclick="removeApp('${app.id}')">✕ ${T.remove_btn}</button>` : "";
+        const ctrl = app.can_control ? (isRun ? `<button aria-label="Stop ${app.name}" title="Safely stop ${app.name}" onclick="if(confirm('Stop ${app.name}?')) controlContainer('${app.container_name}','stop')">⏹ ${T.stop_btn}</button>` : `<button aria-label="Start ${app.name}" title="Start ${app.name}" onclick="controlContainer('${app.container_name}','start')">▶ ${T.start_btn}</button>`) : "";
+        const hasUpd = UPDATE_MAP[app.id]?.available; const upd = app.managed ? `<button class="${hasUpd ? 'btn-update-ready' : ''}" aria-label="Update ${app.name}" title="Check for updates for ${app.name}" onclick="openUpdateModal('${app.container_name || app.id}','${app.name}')">${hasUpd ? '⬆★ Update Ready' : ('⬆ ' + T.update_app_btn)}</button>` : "";
+        const del = !app.builtin ? `<button aria-label="Remove ${app.name}" title="Remove ${app.name} from dashboard" onclick="if(confirm('Remove ${app.name} from dashboard?')) removeApp('${app.id}')">✕ ${T.remove_btn}</button>` : "";
         const card = document.createElement("div");
         card.className = "app-card";
-        card.innerHTML = `<div class="app-top">${APP_SVGS[app.id] || APP_SVGS.custom}<h2 class="app-name">${app.name}</h2></div><div class="app-actions"><a class="btn btn-primary" href="${resolveAppUrl(app)}" onclick="smartOpenCard(event, ${JSON.stringify(app).replace(/"/g, '&quot;')})">↗ ${T.open_app}</a>${ctrl}${upd}${badge}${del}</div>`;
+        card.innerHTML = `<div class="app-top">${APP_SVGS[app.id] || APP_SVGS.custom}<div><h2 class="app-name">${app.name}</h2><div style="font-size:.84rem;color:var(--muted)">${app.description || ""}</div></div></div><div class="app-actions"><a class="btn btn-primary" aria-label="Open ${app.name}" title="Open ${app.name} in your browser" href="${resolveAppUrl(app)}" onclick="smartOpenCard(event, ${JSON.stringify(app).replace(/"/g, '&quot;')})">↗ ${T.open_app}</a>${ctrl}${upd}${badge}${del}</div>`;
         grid.appendChild(card);
       }
     }
@@ -184,7 +205,57 @@
 
     const savedTheme = localStorage.getItem("aid_theme");
     if (savedTheme) document.documentElement.setAttribute("data-theme", savedTheme);
-    applyThrottleState(); applyOpsState(); loadApps(); setInterval(() => { loadApps(); if (opsOpen) loadOps(); }, 10000);
+    applyThrottleState(); applyOpsState(); loadApps(); checkAutoBadges(); setInterval(() => { loadApps(); if (opsOpen) loadOps(); }, 10000);
+  </script>
+  <div id="drawerBg" class="drawer-bg" onclick="toggleMenu(false)"></div>
+  <aside id="aidDrawer" class="drawer" role="dialog" aria-modal="true" aria-label="AID Menu">
+    <div style="display:flex;justify-content:space-between;align-items:center;">
+      <strong style="font-size:1.05rem;">☰ AID Menu &amp; Settings</strong>
+      <button type="button" onclick="toggleMenu(false)" title="Close menu">✕ Close</button>
+    </div>
+    <div class="drawer-box">
+      <strong>📖 Plain-English How-To</strong>
+      <span style="font-size:.85rem;color:var(--muted)">• Click <b>Open</b> on any card to launch it (stopped apps wake up automatically).<br>• Turn on <b>Quiet Mode</b> during video calls or movie night so background tools stay gentle.</span>
+    </div>
+    <div class="drawer-box">
+      <strong>🧩 Apps &amp; Updates</strong>
+      <button type="button" class="btn-primary" onclick="toggleMenu(false); document.getElementById('addModal').showModal()" title="Add another web app or bookmark to this dashboard">{{ t.add_app_btn }}</button>
+      <button type="button" onclick="toggleMenu(false); openUpdateModal('aid', 'AID Hub')" title="Check for updates to AID Hub">🔄 {{ t.check_updates }}</button>
+    </div>
+    <div class="drawer-box">
+      <strong>🌐 Language &amp; Display</strong>
+      <label>Language
+        <select onchange="window.location.href='/?lang='+this.value" title="Choose interface language">
+          <option value="en" {{ 'selected' if lang == 'en' else '' }}>English (EN)</option>
+          <option value="de" {{ 'selected' if lang == 'de' else '' }}>Deutsch (DE)</option>
+          <option value="fr" {{ 'selected' if lang == 'fr' else '' }}>Français (FR)</option>
+          <option value="es" {{ 'selected' if lang == 'es' else '' }}>Español (ES)</option>
+        </select>
+      </label>
+      <button type="button" onclick="toggleTheme()" title="Switch between dark and light themes">🌓 {{ t.theme_toggle }}</button>
+      <button type="button" id="sbBtn" onclick="toggleSb()" title="Switch between wide and thin scrollbars">↕ Scrollbar: Wide</button>
+    </div>
+    <div class="drawer-box">
+      <strong>🔒 Login Security — {{ "Enabled (" + auth_user + ")" if auth_enabled else "Disabled" }}</strong>
+      <form method="post" action="/api/auth/update" style="display:flex;flex-direction:column;gap:.5rem;">
+        {% if auth_enabled %}<label>Current Password <input type="password" name="current_pw" autocomplete="current-password" required></label>{% endif %}
+        <label>Username <input type="text" name="new_user" value="{{ auth_user }}" autocomplete="username" required></label>
+        <label>New Password (blank to disable) <input type="password" name="new_pw" autocomplete="new-password" placeholder="Optional"></label>
+        <button type="submit" title="Save login settings">Save Login Settings</button>
+      </form>
+      {% if auth_enabled %}<a class="btn" href="/logout" style="justify-content:center;" title="Sign out of AID">{{ t.logout }}</a>{% endif %}
+    </div>
+  </aside>
+  <script>
+    function toggleMenu(open) {
+      document.getElementById("aidDrawer").classList.toggle("open", open);
+      document.getElementById("drawerBg").classList.toggle("open", open);
+      document.getElementById("menuBtn").setAttribute("aria-expanded", open ? "true" : "false");
+    }
+    function applySb(m) { document.body.className = m === "thin" ? "sb-thin" : "sb-wide"; const b = document.getElementById("sbBtn"); if (b) b.textContent = m === "thin" ? "↕ Scrollbar: Thin" : "↕ Scrollbar: Wide"; }
+    function toggleSb() { const n = localStorage.getItem("aid_sb") === "thin" ? "wide" : "thin"; localStorage.setItem("aid_sb", n); applySb(n); }
+    applySb(localStorage.getItem("aid_sb") || "wide");
+    document.addEventListener("keydown", (e) => { if (e.key === "Escape") toggleMenu(false); });
   </script>
 </body>
 </html>

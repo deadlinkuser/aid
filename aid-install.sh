@@ -57,6 +57,7 @@ digest = hashlib.pbkdf2_hmac("sha256", p.encode("utf-8"), salt, 200_000).hex()
 with open(out, "w", encoding="utf-8") as f:
     json.dump({"username": u, "salt": salt.hex(), "pw_hash": digest}, f, indent=2)
 ' "$WEB_USER" "$WEB_PASS" "$DATA_DIR/auth.json"
+    chmod 600 "$DATA_DIR/auth.json"
   fi
 fi
 

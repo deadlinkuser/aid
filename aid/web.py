@@ -84,10 +84,11 @@ app = FastAPI(title="AID — All Inclusive Dashboard", version=__version__)
 app.mount("/static", StaticFiles(directory=str(BASE_DIR / "static")), name="static")
 templates = Jinja2Templates(directory=str(BASE_DIR / "templates"))
 auth_mgr = AuthManager(DATA_DIR, "aid", os.environ.get("AID_WEB_USER", ""), os.environ.get("AID_WEB_PASSWORD", ""))
-app.add_middleware(SessionMiddleware, secret_key=secrets.token_hex(32), max_age=86400 * 7)
+app.add_middleware(SessionMiddleware, secret_key=secrets.token_hex(32), max_age=86400 * 7, same_site="strict")
 
 def _load_translations(lang: str) -> Dict[str, str]:
-    clean_lang = "de" if str(lang).lower().startswith("de") else "en"
+    code = str(lang).lower()[:2]
+    clean_lang = code if code in {"en", "de", "fr", "es"} else "en"
     en_data = json.loads((I18N_DIR / "en.json").read_text(encoding="utf-8"))
     if clean_lang == "en":
         return en_data
@@ -226,7 +227,16 @@ async def logout(request: Request):
 async def index(request: Request, lang: str = "en"):
     if not _is_authenticated(request):
         return RedirectResponse("/login", status_code=302)
-    return templates.TemplateResponse(request=request, name="index.html", context={"t": _load_translations(lang), "lang": "de" if lang.lower().startswith("de") else "en", "version": __version__, "auth_enabled": auth_mgr.is_enabled()})
+    return templates.TemplateResponse(request=request, name="index.html", context={"t": _load_translations(lang), "lang": str(lang).lower()[:2] if str(lang).lower()[:2] in {"en", "de", "fr", "es"} else "en", "auth_user": auth_mgr.current_username(), "version": __version__, "auth_enabled": auth_mgr.is_enabled()})
+
+@app.post("/api/auth/update")
+async def api_auth_update(request: Request, current_pw: str = Form(""), new_user: str = Form("aid"), new_pw: str = Form("")):
+    if not _is_authenticated(request):
+        raise HTTPException(status_code=401, detail="Unauthorized")
+    ok, msg = auth_mgr.update_credentials(current_pw, new_user, new_pw)
+    if ok and auth_mgr.is_enabled():
+        request.session["aid_user"] = new_user.strip() or "aid"
+    return RedirectResponse(url="/", status_code=303)
 
 @app.get("/api/apps")
 async def api_apps(request: Request, lang: str = "en"):
@@ -356,6 +366,36 @@ async def api_ops(request: Request):
             except Exception:
                 pass
     return {"cpu": {"load1": round(load1, 2), "load5": round(load5, 2), "cores": cpu_count}, "memory": {"used_gb": mem_used_gb, "total_gb": mem_total_gb, "pct": mem_pct}, "mounts": mounts, "containers": list(_get_containers_map().values())}
+
+_UPD_CACHE: Dict[str, Any] = {"ts": 0.0, "data": {}}
+
+@app.get("/api/updates-summary")
+async def api_updates_summary(request: Request):
+    if not _is_authenticated(request):
+        raise HTTPException(status_code=401, detail="Unauthorized")
+    now = time.time()
+    if now - _UPD_CACHE["ts"] < 3600 and _UPD_CACHE["data"]:
+        return {"updates": _UPD_CACHE["data"]}
+    from concurrent.futures import ThreadPoolExecutor
+    repo_map = {"aid": "aid", "abr": "abr", "ave": "ave", "avf": "avf", "jellyfin": "easy-jellyfin-setup"}
+    def _chk(item):
+        k, rname = item
+        try:
+            u = f"https://github.com{rname}/releases/latest"
+            req = urllib.request.Request(u, headers={"User-Agent": "AID-Dashboard"})
+            with urllib.request.urlopen(req, timeout=2.5) as resp:
+                tag = str(json.loads(resp.read().decode("utf-8")).get("tag_name", "")).lstrip("v")
+                if not tag:
+                    return k, {"available": False, "tag": ""}
+                avail = (tag != __version__) if k == "aid" else True
+                return k, {"available": avail, "tag": tag}
+        except Exception:
+            return k, {"available": False, "tag": ""}
+    with ThreadPoolExecutor(max_workers=5) as ex:
+        res = dict(ex.map(_chk, repo_map.items()))
+    _UPD_CACHE["ts"] = now
+    _UPD_CACHE["data"] = res
+    return {"updates": res}
 
 @app.get("/api/version/{target}")
 async def api_target_version(request: Request, target: str):
