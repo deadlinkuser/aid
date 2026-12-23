@@ -154,7 +154,7 @@
         const del = !app.builtin ? `<button aria-label="Remove ${app.name}" title="Remove ${app.name} from dashboard" onclick="if(confirm('Remove ${app.name} from dashboard?')) removeApp('${app.id}')">✕ ${T.remove_btn}</button>` : "";
         const card = document.createElement("div");
         card.className = "app-card";
-        card.innerHTML = `<div class="app-top">${APP_SVGS[app.id] || APP_SVGS.custom}<div><h2 class="app-name">${app.name}</h2><div style="font-size:.84rem;color:var(--muted)">${app.description || ""}</div></div></div><div class="app-actions"><a class="btn btn-primary" aria-label="Open ${app.name}" title="Open ${app.name} in your browser" href="${resolveAppUrl(app)}" onclick="smartOpenCard(event, ${JSON.stringify(app).replace(/"/g, '&quot;')})">↗ ${T.open_app}</a>${ctrl}${jfBtn}${upd}${badge}${del}</div>`;
+        card.innerHTML = `<div class="app-top">${APP_SVGS[app.id] || APP_SVGS.custom}<h2 class="app-name" title="${app.description || ""}">${app.name}</h2></div><div class="app-actions"><a class="btn btn-primary" aria-label="Open ${app.name}" title="Open ${app.name} in your browser" href="${resolveAppUrl(app)}" onclick="smartOpenCard(event, ${JSON.stringify(app).replace(/"/g, '&quot;')})">↗ ${T.open_app}</a>${ctrl}${jfBtn}${upd}${badge}${del}</div>`;
         grid.appendChild(card);
       }
     }
