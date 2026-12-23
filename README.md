@@ -1,22 +1,36 @@
 # AID — All Inclusive Dashboard
 
-**AID** puts all of your home server apps on one simple webpage so you never have to remember port numbers or juggle dozens of browser bookmarks.
+A self-hosted, rootless-container home server hub designed for clarity, keyboard & voice navigation, and low-vision / motor-impairment comfort.
 
-## Features
-- **One Home Screen for Everything:** Launch **Jellyfin**, **ABR**, **AVE**, and **AVF** with one click.
-- **Add Outside Apps Easily:** Add any external web app or bookmark via **+ Add Outside App**.
-- **Live Status, Uptime & Start/Stop Controls:** View live running times and start or stop containers from the dashboard (or Docker Desktop).
-- **Toggleable Running Ops Summary:** Expand **Running Ops Summary** to check processor load, memory, disk space, and active services.
-- **1-Click Updates & Multi-Language Ready:** Built-in English (`EN`) and German (`DE`) translations plus 1-click self-updates.
+## Key Features
+- **One Home Screen for Everything:** Launch, start, stop, and update **Jellyfin**, **ABR**, **AVE**, and **AVF** from one clean dashboard—stopped apps wake up automatically when clicked.
+- **Built-In Jellyfin Management Drawer:** Create cold database backups, restore archives, pull image updates, and view recent logs without opening a terminal.
+- **Accessibility First:** Unified slide-out `☰ Menu` drawer, `A-` / `A+` text-size scaling, wide scrollbar toggle, colorblind-safe status badges, confirmation prompts on destructive actions, and 4 languages (`EN`, `DE`, `FR`, `ES`).
+- **Live Ops Summary & Quiet Mode:** Toggle live processor, memory, and drive usage or throttle background transcodes during video calls and movie nights.
+- **Quick Folders & Outside Apps:** One-click copyable folder paths (`~/containers/ave/watch`, `~/backups/jellyfin`, etc.) plus custom bookmarks or containers.
 
-## Quick Install
-Run `bash ~/Projects/aid/aid-install.sh` (defaults to `~/containers/aid` and backups in `~/backups/aid`; supports `--upgrade`, `--backup`, and `--uninstall`).
+## Quick Start
+Run as your standard user (do **not** use `sudo`):
+
+```bash
+bash -c "\$(curl -fsSL https://githubusercontent.com/aid/main/aid-install.sh)"
+```
+
+Then open **http://127.0.0.1:8480** in your browser.
+
+### Everyday Lifecycle Commands
+```bash
+~/aid-install.sh --upgrade     # Backs up data/, pulls latest image, and restarts AID
+~/aid-install.sh --backup      # Saves a lightweight backup archive to ~/backups/aid/
+~/aid-install.sh --uninstall   # Removes container/service while keeping ~/containers/aid safe
+```
 
 ## Companion Projects
-- **easy-jellyfin-setup** — Stream your movies, shows, music, and family photos to any screen.
-- **ABR (Automatic Batch Renamer)** — Clean up and organize photo and media filenames in batches.
-- **AVE (Archival Video Engine)** — Convert videos for smooth TV playback and smaller file sizes.
-- **AVF (Archival Video Finder)** — Scan folders for duplicate or broken video files.
+- **[easy-jellyfin-setup](https://github.com/easy-jellyfin-setup):** Rootless container installer and backup utility for Jellyfin Media Server.
+- **[ABR — Automatic Batch Renamer](https://github.com/abr):** Batch-rename Jellyfin and Plex media libraries with reusable saved rules and live colorblind-safe previews.
+- **[AVE — Automatic Video Encoder](https://github.com/ave):** Predictable watch-to-output video transcoding queue with optional VAAPI hardware acceleration.
+- **[AVF — Automatic Video Finder](https://github.com/avf):** Read-only media scanner that finds oversized or legacy-codec folders and queues them into AVE.
 
-## Feedback & Beta Testing
-Have an idea or spotted a rough edge? Use the **GitHub Feedback Form** link in the dashboard footer or open an issue on `deadlinkuser/aid`.
+## Feedback & Bug Reports
+- **GitHub:** Open an issue on [deadlinkuser/aid](https://github.com/aid/issues).
+- **No GitHub Account?** Email **`deadlinkuser [at] proton [dot] me`** (or click **Email Feedback** in the dashboard footer).
