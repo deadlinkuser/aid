@@ -238,6 +238,64 @@ async def api_auth_update(request: Request, current_pw: str = Form(""), new_user
         request.session["aid_user"] = new_user.strip() or "aid"
     return RedirectResponse(url="/", status_code=303)
 
+import tarfile
+from datetime import datetime
+JF_CFG_DIR = Path("/host-containers/jellyfin/config")
+JF_BAK_DIR = Path("/host-backups/jellyfin")
+
+@app.get("/api/jellyfin/backups")
+async def api_jf_backups(request: Request):
+    if not _is_authenticated(request): raise HTTPException(status_code=401)
+    items = sorted(JF_BAK_DIR.glob("*.tar.gz"), key=lambda p: p.stat().st_mtime, reverse=True) if JF_BAK_DIR.is_dir() else []
+    return {"backups": [{"name": p.name, "size_mb": round(p.stat().st_size / 1048576, 1)} for p in items]}
+
+@app.post("/api/jellyfin/backup")
+async def api_jf_backup(request: Request):
+    if not _is_authenticated(request): raise HTTPException(status_code=401)
+    if not JF_CFG_DIR.is_dir(): return JSONResponse({"ok": False, "message": "Jellyfin config not found."}, status_code=404)
+    JF_BAK_DIR.mkdir(parents=True, exist_ok=True)
+    was_run = _container_state("jellyfin") == "running"
+    if was_run: _podman_api("POST", "/containers/jellyfin/stop?t=15", timeout=20.0)
+    try:
+        out = JF_BAK_DIR / f"jellyfin_{datetime.now().strftime('%Y-%m-%d_%H%M')}.tar.gz"
+        with tarfile.open(out, "w:gz") as tar:
+            tar.add(JF_CFG_DIR, arcname="config", filter=lambda ti: None if any(x in {"cache", "transcodes"} for x in Path(ti.name).parts) else ti)
+        return {"ok": True, "message": f"Backup saved: {out.name} ({round(out.stat().st_size / 1048576, 1)} MB)"}
+    finally:
+        if was_run: _podman_api("POST", "/containers/jellyfin/start", timeout=15.0)
+
+@app.post("/api/jellyfin/restore")
+async def api_jf_restore(request: Request, payload: Dict[str, Any]):
+    if not _is_authenticated(request): raise HTTPException(status_code=401)
+    fname = Path(str(payload.get("filename", ""))).name
+    arc = (JF_BAK_DIR / fname).resolve()
+    if not fname.endswith(".tar.gz") or not arc.is_relative_to(JF_BAK_DIR.resolve()) or not arc.is_file():
+        return JSONResponse({"ok": False, "message": "Backup not found."}, status_code=404)
+    was_run = _container_state("jellyfin") == "running"
+    if was_run: _podman_api("POST", "/containers/jellyfin/stop?t=15", timeout=20.0)
+    try:
+        ts = datetime.now().strftime("%Y-%m-%d_%H%M%S")
+        if JF_CFG_DIR.exists(): JF_CFG_DIR.rename(JF_CFG_DIR.parent / f"config.pre-restore.{ts}")
+        with tarfile.open(arc, "r:gz") as tar: tar.extractall(JF_CFG_DIR.parent, filter="data")
+        return {"ok": True, "message": f"Restored {fname} (old config saved as config.pre-restore.{ts})."}
+    finally:
+        if was_run: _podman_api("POST", "/containers/jellyfin/start", timeout=15.0)
+
+@app.post("/api/jellyfin/update-image")
+async def api_jf_update_image(request: Request):
+    if not _is_authenticated(request): raise HTTPException(status_code=401)
+    code, raw = _podman_api("POST", "/images/pull?reference=docker.io%2Fjellyfin%2Fjellyfin%3Alatest", timeout=120.0)
+    if code >= 400: return JSONResponse({"ok": False, "message": f"Pull failed: {raw[:120]}"}, status_code=500)
+    _podman_api("POST", "/containers/jellyfin/restart?t=15", timeout=25.0)
+    return {"ok": True, "message": "Updated Jellyfin image and restarted!"}
+
+@app.get("/api/jellyfin/logs")
+async def api_jf_logs(request: Request):
+    if not _is_authenticated(request): raise HTTPException(status_code=401)
+    code, raw = _podman_api("GET", "/containers/jellyfin/logs?stdout=true&stderr=true&tail=80", timeout=8.0)
+    clean = "".join(ch for ch in raw if ord(ch) in (9, 10, 13) or 32 <= ord(ch) <= 126)
+    return {"ok": code < 400, "logs": clean[-5000:] if clean else "No logs."}
+
 @app.get("/api/apps")
 async def api_apps(request: Request, lang: str = "en"):
     if not _is_authenticated(request):
