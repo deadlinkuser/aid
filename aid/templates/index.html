@@ -223,7 +223,15 @@
       <button type="button" onclick="toggleMenu(false); openUpdateModal('aid', 'AID Hub')" title="Check for updates to AID Hub">🔄 {{ t.check_updates }}</button>
     </div>
     <div class="drawer-box">
-      <strong>🌐 Language &amp; Display</strong>
+            <strong>🌐 Language &amp; Display</strong>
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:.4rem;">
+        <span style="font-size:.85rem;color:var(--muted);">Text Size</span>
+        <div style="display:flex;gap:.35rem;align-items:center;">
+          <button type="button" onclick="stepScale(-10)" title="Decrease text size">A-</button>
+          <span id="scaleVal" style="min-width:46px;text-align:center;font-weight:700;font-size:.88rem;">100%</span>
+          <button type="button" onclick="stepScale(10)" title="Increase text size">A+</button>
+        </div>
+      </div>
       <label>Language
         <select onchange="window.location.href='/?lang='+this.value" title="Choose interface language">
           <option value="en" {{ 'selected' if lang == 'en' else '' }}>English (EN)</option>
@@ -255,6 +263,18 @@
     function applySb(m) { document.body.className = m === "thin" ? "sb-thin" : "sb-wide"; const b = document.getElementById("sbBtn"); if (b) b.textContent = m === "thin" ? "↕ Scrollbar: Thin" : "↕ Scrollbar: Wide"; }
     function toggleSb() { const n = localStorage.getItem("aid_sb") === "thin" ? "wide" : "thin"; localStorage.setItem("aid_sb", n); applySb(n); }
     applySb(localStorage.getItem("aid_sb") || "wide");
+    function applyScale(pct) {
+      const clamped = Math.max(90, Math.min(135, pct));
+      document.documentElement.style.fontSize = clamped + "%";
+      const lbl = document.getElementById("scaleVal");
+      if (lbl) lbl.textContent = clamped + "%";
+      localStorage.setItem("aid_scale", String(clamped));
+    }
+    function stepScale(delta) {
+      const cur = parseInt(localStorage.getItem("aid_scale") || "100", 10);
+      applyScale(cur + delta);
+    }
+    applyScale(parseInt(localStorage.getItem("aid_scale") || "100", 10));
     document.addEventListener("keydown", (e) => { if (e.key === "Escape") toggleMenu(false); });
   </script>
   <dialog id="jfModal" style="max-width:600px;width:94%;">
