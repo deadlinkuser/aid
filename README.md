@@ -13,7 +13,7 @@ A self-hosted, rootless-container home server hub designed for clarity, keyboard
 Run as your standard user (do **not** use `sudo`):
 
 ```bash
-bash -c "\$(curl -fsSL https://https://https://githubusercontent.comdeadlinkuser/aid/main/aid-install.shdeadlinkuser/aid/main/aid-install.sh/aid/main/aid-install.sh)"
+bash -c "$(curl -fsSL https://raw.githubusercontent.com/deadlinkuser/aid/main/aid-install.sh)"
 ```
 
 Then open **http://127.0.0.1:8480** in your browser.
