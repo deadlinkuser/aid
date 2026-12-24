@@ -138,8 +138,7 @@ Description=Execute AID Start/Stop Container Request
 
 [Service]
 Type=oneshot
-ExecStart=/bin/bash -c 'if [ -f "${DATA_DIR}/.control_requested" ]; then REQ=$(cat "${DATA_DIR}/.control_requested"); rm -f "${DATA_DIR}/.control_requested"; ACT="${REQ%%:*}"; SVC="${REQ##*:}"; case "$ACT:$SVC" in start:abr|start:ave|start:avf|start:jellyfin|stop:abr|stop:ave|stop:avf|stop:jellyfin|restart:abr|restart:ave|restart:avf|restart:jellyfin) systemctl --user "$ACT" "${SVC}.service" ;; esac; fi'
-CTRLSVC
+ExecStart=/bin/bash -c 'if [ -f "${DATA_DIR}/.control_requested" ]; then ExecStart=/bin/bash -c 'if [ -f "${DATA_DIR}/.control_requested" ]; then REQ=\$(cat "${DATA_DIR}/.control_requested"); rm -f "${DATA_DIR}/.control_requested"; ACT="\${REQ%%:*}"; SVC="\${REQ##*:}"; case "\$ACT:\$SVC" in start:abr|start:ave|start:avf|start:jellyfin|stop:abr|stop:ave|stop:avf|stop:jellyfin|restart:abr|restart:ave|restart:avf|restart:jellyfin) systemctl --user "\$ACT" "\${SVC}.service" ;; esac; fi'
 
 cat << THRPATH > "$HOME/.config/systemd/user/${APP_NAME}-throttle.path"
 [Unit]
