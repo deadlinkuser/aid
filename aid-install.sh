@@ -6,9 +6,12 @@ IMAGE="ghcr.io/deadlinkuser/aid:latest"
 INSTALL_DIR="$HOME/containers/$APP_NAME"
 DATA_DIR="$INSTALL_DIR/data"
 BACKUP_DIR="$HOME/backups/$APP_NAME"
+JF_BACKUP_DIR="$HOME/backups/jellyfin"
+QUADLET_DIR="$HOME/.config/containers/systemd"
+SYSTEMD_USER_DIR="$HOME/.config/systemd/user"
 PORT="8480"
 
-mkdir -p "$INSTALL_DIR" "$DATA_DIR" "$BACKUP_DIR"
+mkdir -p "$INSTALL_DIR" "$DATA_DIR" "$BACKUP_DIR" "$JF_BACKUP_DIR" "$QUADLET_DIR" "$SYSTEMD_USER_DIR"
 
 backup_data() {
   local stamp
@@ -17,32 +20,48 @@ backup_data() {
   echo "[AID] Backup saved to $BACKUP_DIR/${APP_NAME}-backup-${stamp}.tar.gz"
 }
 
-if [[ "${1:-}" == "--backup" ]]; then
-  backup_data
-  exit 0
-fi
+case "${1:-}" in
+  --backup)
+    backup_data
+    exit 0
+    ;;
+  --uninstall)
+    backup_data
+    systemctl --user stop "${APP_NAME}.service" "${APP_NAME}-upgrade.path" "${APP_NAME}-control.path" "${APP_NAME}-throttle.path" 2>/dev/null || true
+    systemctl --user disable "${APP_NAME}-upgrade.path" "${APP_NAME}-control.path" "${APP_NAME}-throttle.path" 2>/dev/null || true
+    rm -f "$QUADLET_DIR/${APP_NAME}.container" \
+          "$SYSTEMD_USER_DIR/${APP_NAME}.service" \
+          "$SYSTEMD_USER_DIR/${APP_NAME}-upgrade.path" \
+          "$SYSTEMD_USER_DIR/${APP_NAME}-upgrade.service" \
+          "$SYSTEMD_USER_DIR/${APP_NAME}-control.path" \
+          "$SYSTEMD_USER_DIR/${APP_NAME}-control.service" \
+          "$SYSTEMD_USER_DIR/${APP_NAME}-throttle.path" \
+          "$SYSTEMD_USER_DIR/${APP_NAME}-throttle.service"
+    systemctl --user daemon-reload
+    podman rm -f "$APP_NAME" 2>/dev/null || true
+    echo "[AID] Stopped and removed Quadlet & container. Data preserved in $DATA_DIR."
+    exit 0
+    ;;
+  --upgrade)
+    backup_data
+    podman pull "$IMAGE" || true
+    systemctl --user restart "${APP_NAME}.service"
+    echo "[AID] Upgrade complete!"
+    exit 0
+    ;;
+esac
 
-if [[ "${1:-}" == "--uninstall" ]]; then
-  backup_data
-  systemctl --user stop "${APP_NAME}.service" "${APP_NAME}-upgrade.path" 2>/dev/null || true
-  systemctl --user disable "${APP_NAME}.service" "${APP_NAME}-upgrade.path" 2>/dev/null || true
-  podman rm -f "$APP_NAME" 2>/dev/null || true
-  echo "[AID] Stopped and removed container. Data preserved in $DATA_DIR."
-  exit 0
-fi
-
-if [[ "${1:-}" == "--upgrade" ]]; then
-  backup_data
-  podman pull "$IMAGE" || true
-  systemctl --user restart "${APP_NAME}.service"
-  echo "[AID] Upgrade complete!"
-  exit 0
-fi
+for cmd in podman python3 systemctl tar; do
+  if ! command -v "$cmd" >/dev/null 2>&1; then
+    echo "[AID] Error: '$cmd' is missing. On Debian 13, install it with: sudo apt update && sudo apt install -y podman python3 uidmap"
+    exit 1
+  fi
+done
 
 echo "=== AID (All Inclusive Dashboard) Setup ==="
 read -r -p "Allow other devices on your home Wi-Fi/network to open this dashboard? (y/N): " LAN_CHOICE
 BIND_ADDR="127.0.0.1"
-ENV_ARGS=""
+
 if [[ "${LAN_CHOICE,,}" == "y" ]]; then
   BIND_ADDR="0.0.0.0"
   read -r -p "Choose a dashboard username (leave blank to skip login): " WEB_USER
@@ -63,9 +82,16 @@ fi
 
 USER_SOCK="/run/user/$(id -u)/podman/podman.sock"
 systemctl --user enable --now podman.socket 2>/dev/null || true
-SOCK_MOUNT=""
+for _ in 1 2 3 4 5; do
+  [[ -S "$USER_SOCK" ]] && break
+  sleep 0.5
+done
+
+SOCK_LINE=""
 if [[ -S "$USER_SOCK" ]]; then
-  SOCK_MOUNT="-v ${USER_SOCK}:/run/podman/podman.sock:Z"
+  SOCK_LINE="Volume=${USER_SOCK}:/run/podman/podman.sock:Z"
+else
+  echo "[AID] Warning: podman.sock not found at ${USER_SOCK}. Container start/stop buttons may be limited."
 fi
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -75,30 +101,38 @@ else
   podman pull "$IMAGE"
 fi
 
-mkdir -p "$HOME/.config/systemd/user"
-cat << UNIT > "$HOME/.config/systemd/user/${APP_NAME}.service"
+if [[ -f "${BASH_SOURCE[0]:-}" ]]; then
+  cp "${BASH_SOURCE[0]}" "$INSTALL_DIR/aid-install.sh"
+  chmod +x "$INSTALL_DIR/aid-install.sh"
+fi
+
+rm -f "$SYSTEMD_USER_DIR/${APP_NAME}.service"
+
+cat << QUADLET > "$QUADLET_DIR/${APP_NAME}.container"
 [Unit]
 Description=AID — All Inclusive Dashboard
 After=network-online.target podman.socket
+Wants=podman.socket
+
+[Container]
+Image=${IMAGE}
+ContainerName=${APP_NAME}
+AutoUpdate=registry
+PublishPort=${BIND_ADDR}:${PORT}:8480
+Volume=${DATA_DIR}:/data:Z
+Volume=${HOME}/containers:/host-containers:Z
+Volume=${HOME}/backups:/host-backups:Z
+${SOCK_LINE}
 
 [Service]
 Restart=always
 RestartSec=3
-ExecStartPre=-/usr/bin/podman rm -f ${APP_NAME}
-ExecStart=/usr/bin/podman run --rm --name ${APP_NAME} \
-  --label io.containers.autoupdate=registry \
-  -p ${BIND_ADDR}:${PORT}:8480 \
-  -v ${DATA_DIR}:/data:Z \
-  -v ${HOME}/containers:/host-containers:Z \
-  ${SOCK_MOUNT} \
-  ${IMAGE}
-ExecStop=/usr/bin/podman stop -t 10 ${APP_NAME}
 
 [Install]
 WantedBy=default.target
-UNIT
+QUADLET
 
-cat << PATHUNIT > "$HOME/.config/systemd/user/${APP_NAME}-upgrade.path"
+cat << PATHUNIT > "$SYSTEMD_USER_DIR/${APP_NAME}-upgrade.path"
 [Unit]
 Description=Watch for AID 1-Click Dashboard Upgrade Trigger
 
@@ -109,7 +143,7 @@ PathExists=${DATA_DIR}/.upgrade_requested
 WantedBy=default.target
 PATHUNIT
 
-cat << UPGUNIT > "$HOME/.config/systemd/user/${APP_NAME}-upgrade.service"
+cat << UPGUNIT > "$SYSTEMD_USER_DIR/${APP_NAME}-upgrade.service"
 [Unit]
 Description=Run AID Dashboard Upgrade
 
@@ -118,10 +152,7 @@ Type=oneshot
 ExecStart=/bin/bash -c 'rm -f "${DATA_DIR}/.upgrade_requested" && "${INSTALL_DIR}/aid-install.sh" --upgrade'
 UPGUNIT
 
-cp "$0" "$INSTALL_DIR/aid-install.sh"
-chmod +x "$INSTALL_DIR/aid-install.sh"
-
-cat << CTRLPATH > "$HOME/.config/systemd/user/${APP_NAME}-control.path"
+cat << CTRLPATH > "$SYSTEMD_USER_DIR/${APP_NAME}-control.path"
 [Unit]
 Description=Watch for AID Start/Stop Container Requests
 
@@ -132,15 +163,17 @@ PathExists=${DATA_DIR}/.control_requested
 WantedBy=default.target
 CTRLPATH
 
-cat << CTRLSVC > "$HOME/.config/systemd/user/${APP_NAME}-control.service"
+cat << 'CTRLSVC' > "$SYSTEMD_USER_DIR/${APP_NAME}-control.service"
 [Unit]
 Description=Execute AID Start/Stop Container Request
 
 [Service]
 Type=oneshot
-ExecStart=/bin/bash -c 'if [ -f "${DATA_DIR}/.control_requested" ]; then ExecStart=/bin/bash -c 'if [ -f "${DATA_DIR}/.control_requested" ]; then REQ=\$(cat "${DATA_DIR}/.control_requested"); rm -f "${DATA_DIR}/.control_requested"; ACT="\${REQ%%:*}"; SVC="\${REQ##*:}"; case "\$ACT:\$SVC" in start:abr|start:ave|start:avf|start:jellyfin|stop:abr|stop:ave|stop:avf|stop:jellyfin|restart:abr|restart:ave|restart:avf|restart:jellyfin) systemctl --user "\$ACT" "\${SVC}.service" ;; esac; fi'
+Environment=DATA_DIR=%h/containers/aid/data
+ExecStart=/bin/bash -c 'if [ -f "$DATA_DIR/.control_requested" ]; then REQ=$(cat "$DATA_DIR/.control_requested"); rm -f "$DATA_DIR/.control_requested"; ACT="${REQ%%:*}"; SVC="${REQ##*:}"; case "$ACT:$SVC" in start:abr|start:ave|start:avf|start:jellyfin|stop:abr|stop:ave|stop:avf|stop:jellyfin|restart:abr|restart:ave|restart:avf|restart:jellyfin) systemctl --user "$ACT" "${SVC}.service" ;; esac; fi'
+CTRLSVC
 
-cat << THRPATH > "$HOME/.config/systemd/user/${APP_NAME}-throttle.path"
+cat << THRPATH > "$SYSTEMD_USER_DIR/${APP_NAME}-throttle.path"
 [Unit]
 Description=Watch for AID Quiet Mode Throttle Requests
 
@@ -151,17 +184,20 @@ PathExists=${DATA_DIR}/.throttle_requested
 WantedBy=default.target
 THRPATH
 
-cat << THRSVC > "$HOME/.config/systemd/user/${APP_NAME}-throttle.service"
+cat << 'THRSVC' > "$SYSTEMD_USER_DIR/${APP_NAME}-throttle.service"
 [Unit]
 Description=Apply AID Quiet Mode Resource Limits
 
 [Service]
 Type=oneshot
-ExecStart=/bin/bash -c 'if [ -f "${DATA_DIR}/.throttle_requested" ]; then MODE=$(cat "${DATA_DIR}/.throttle_requested"); rm -f "${DATA_DIR}/.throttle_requested"; for c in abr ave avf jellyfin; do if podman container exists "$c" 2>/dev/null; then if [ "$MODE" = "quiet" ]; then podman update --cpus=1.0 --memory=1536m "$c" 2>/dev/null || true; else podman update --cpus=0 --memory=0 "$c" 2>/dev/null || true; fi; fi; done; fi'
+Environment=DATA_DIR=%h/containers/aid/data
+ExecStart=/bin/bash -c 'if [ -f "$DATA_DIR/.throttle_requested" ]; then MODE=$(cat "$DATA_DIR/.throttle_requested"); rm -f "$DATA_DIR/.throttle_requested"; for c in abr ave avf jellyfin; do if podman container exists "$c" 2>/dev/null; then if [ "$MODE" = "quiet" ]; then podman update --cpus=1.0 --memory=1536m "$c" 2>/dev/null || true; else podman update --cpus=0 --memory=0 "$c" 2>/dev/null || true; fi; fi; done; fi'
 THRSVC
 
 systemctl --user daemon-reload
-systemctl --user enable --now "${APP_NAME}.service" "${APP_NAME}-upgrade.path" "${APP_NAME}-control.path" "${APP_NAME}-throttle.path"
+systemctl --user restart "${APP_NAME}.service"
+systemctl --user enable --now "${APP_NAME}-upgrade.path" "${APP_NAME}-control.path" "${APP_NAME}-throttle.path"
 loginctl enable-linger "$USER" 2>/dev/null || true
+
 echo ""
-echo "[AID] Ready! Open in your browser on port ${PORT}"
+echo "[AID] Ready! Open in your browser at: http://localhost:${PORT}"
