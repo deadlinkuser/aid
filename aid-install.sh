@@ -12,6 +12,7 @@ if [[ "${1:-}" == "--upgrade" && -z "${AID_SELF_SYNCED:-}" ]]; then
 fi
 
 APP_NAME="aid"
+RUNTIME="podman"
 IMAGE="ghcr.io/deadlinkuser/aid:latest"
 INSTALL_DIR="$HOME/containers/$APP_NAME"
 DATA_DIR="$INSTALL_DIR/data"
