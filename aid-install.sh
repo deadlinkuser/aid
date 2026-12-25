@@ -56,6 +56,7 @@ case "${1:-}" in
     backup_data
     podman pull "$IMAGE" || true
     systemctl --user restart "${APP_NAME}.service"
+    "$RUNTIME" image prune -f >/dev/null 2>&1 || true
     echo "[AID] Upgrade complete!"
     exit 0
     ;;
@@ -206,6 +207,7 @@ THRSVC
 
 systemctl --user daemon-reload
 systemctl --user restart "${APP_NAME}.service"
+    "$RUNTIME" image prune -f >/dev/null 2>&1 || true
 systemctl --user enable --now "${APP_NAME}-upgrade.path" "${APP_NAME}-control.path" "${APP_NAME}-throttle.path"
 loginctl enable-linger "$USER" 2>/dev/null || true
 

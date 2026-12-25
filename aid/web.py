@@ -312,7 +312,7 @@ async def api_apps(request: Request, lang: str = "en"):
         if item.get("id") == "ave" and state == "running":
             try:
                 import urllib.request as _ur
-                with _ur.urlopen("http://127.0.0", timeout=0.4) as _resp:
+                with _ur.urlopen("http://127.0.0.1:8488/api/status", timeout=0.4) as _resp:
                     _st = json.loads(_resp.read().decode("utf-8"))
                     _sval = str(_st.get("state", "idle")).upper()
                     _pct = _st.get("progress_percent", 0)
@@ -386,7 +386,7 @@ async def api_throttle(request: Request, mode: str):
     try:
         import urllib.request as _ur
         _req = _ur.Request(
-            "http://127.0.0",
+            "http://127.0.0.1:8488/api/quiet",
             data=json.dumps({"enabled": mode == "quiet"}).encode("utf-8"),
             headers={"Content-Type": "application/json"},
             method="POST",
