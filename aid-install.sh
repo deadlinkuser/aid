@@ -180,7 +180,7 @@ Description=Execute AID Start/Stop Container Request
 [Service]
 Type=oneshot
 Environment=DATA_DIR=%h/containers/aid/data
-ExecStart=/bin/bash -c 'if [ -f "$DATA_DIR/.control_requested" ]; then REQ=$(cat "$DATA_DIR/.control_requested"); rm -f "$DATA_DIR/.control_requested"; ACT="${REQ%%:*}"; SVC="${REQ##*:}"; case "$ACT:$SVC" in start:abr|start:ave|start:avf|start:jellyfin|stop:abr|stop:ave|stop:avf|stop:jellyfin|restart:abr|restart:ave|restart:avf|restart:jellyfin) systemctl --user "$ACT" "${SVC}.service" ;; esac; fi'
+ExecStart=/bin/bash -c 'if [ -f "$DATA_DIR/.control_requested" ]; then REQ=$(cat "$DATA_DIR/.control_requested"); rm -f "$DATA_DIR/.control_requested"; ACT="${REQ%%:*}"; SVC="${REQ##*:}"; case "$ACT:$SVC" in start:abr|start:ave|start:avf|start:jellyfin|stop:abr|stop:ave|stop:avf|stop:jellyfin|restart:abr|restart:ave|restart:avf|restart:jellyfin) systemctl --user daemon-reload; systemctl --user "$ACT" "${SVC}.service" ;; upgrade:abr|upgrade:ave|upgrade:avf) [ -x "$HOME/${SVC}-install.sh" ] && "$HOME/${SVC}-install.sh" --upgrade ;; upgrade:jellyfin) [ -x "$HOME/jellyfin-install.sh" ] && "$HOME/jellyfin-install.sh" --upgrade ;; esac; fi'
 CTRLSVC
 
 cat << THRPATH > "$SYSTEMD_USER_DIR/${APP_NAME}-throttle.path"

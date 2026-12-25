@@ -308,9 +308,20 @@ async def api_apps(request: Request, lang: str = "en"):
         port = int(item.get("port") or 0)
         cinfo = containers.get(cname)
         state = cinfo["state"] if cinfo else ("running" if port and _port_open(port) else "stopped")
+        live_detail = ""
+        if item.get("id") == "ave" and state == "running":
+            try:
+                import urllib.request as _ur
+                with _ur.urlopen("http://127.0.0", timeout=0.4) as _resp:
+                    _st = json.loads(_resp.read().decode("utf-8"))
+                    _sval = str(_st.get("state", "idle")).upper()
+                    _pct = _st.get("progress_percent", 0)
+                    live_detail = f"{_sval} ({_pct}%)" if _sval == "RUNNING" else _sval
+            except Exception:
+                pass
         uptime = cinfo["uptime"] if cinfo else ("Active" if state == "running" else "—")
         desc = item.get("description_de") if lang.startswith("de") and item.get("description_de") else item.get("description", "")
-        enriched.append({**item, "description": desc, "state": state, "uptime": uptime, "can_control": bool(cname), "installed": bool(cinfo is not None or (port and _port_open(port)))})
+        enriched.append({**item, "description": desc, "state": state, "live_detail": live_detail, "uptime": uptime, "can_control": bool(cname), "installed": bool(cinfo is not None or (port and _port_open(port)))})
     return {"apps": enriched}
 
 @app.post("/api/apps")
@@ -372,6 +383,17 @@ async def api_throttle(request: Request, mode: str):
     if mode not in ("normal", "quiet"):
         raise HTTPException(status_code=400, detail="Invalid mode")
     (DATA_DIR / ".throttle_requested").write_text(mode, encoding="utf-8")
+    try:
+        import urllib.request as _ur
+        _req = _ur.Request(
+            "http://127.0.0",
+            data=json.dumps({"enabled": mode == "quiet"}).encode("utf-8"),
+            headers={"Content-Type": "application/json"},
+            method="POST",
+        )
+        _ur.urlopen(_req, timeout=0.5).close()
+    except Exception:
+        pass
     return {"ok": True, "mode": mode}
 
 @app.post("/api/upgrade/{target}")

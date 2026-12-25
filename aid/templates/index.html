@@ -148,10 +148,10 @@
       grid.innerHTML = "";
       for (const app of data.apps) {
         const isRun = app.state === "running";
-        const badge = `<span class="badge ${isRun ? "badge-running" : "badge-stopped"}">${isRun ? ("● " + T.status_running) : ("■ " + T.status_stopped)}</span>`;
-        const ctrl = app.can_control ? (isRun ? `<button aria-label="Stop ${app.name}" title="Safely stop ${app.name}" onclick="if(confirm('Stop ${app.name}?')) controlContainer('${app.container_name}','stop')">⏹ ${T.stop_btn}</button>` : `<button aria-label="Start ${app.name}" title="Start ${app.name}" onclick="controlContainer('${app.container_name}','start')">▶ ${T.start_btn}</button>`) : "";
+        const badge = `<span class="badge ${isRun ? "badge-running" : "badge-stopped"}">${isRun ? ("● " + (app.live_detail || T.status_running)) : ("■ " + T.status_stopped)}</span>`;
+        const ctrl = app.can_control ? (isRun ? `<button aria-label="Stop ${app.name}" title="Safely stop ${app.name}" onclick="openGuard('Stop ' + app.name + '?', 'Safely stop the ' + app.name + ' background service?', 'Yes, stop ' + app.name, () => controlContainer(app.container_name, 'stop'))">⏹ ${T.stop_btn}</button>` : `<button aria-label="Start ${app.name}" title="Start ${app.name}" onclick="controlContainer('${app.container_name}','start')">▶ ${T.start_btn}</button>`) : "";
         const hasUpd = UPDATE_MAP[app.id]?.available; const jfBtn = app.id === "jellyfin" ? `<button aria-label="Manage Jellyfin" onclick="openJfModal()">⚙️ Manage</button>` : ""; const upd = app.managed ? `<button class="${hasUpd ? 'btn-update-ready' : ''}" aria-label="Update ${app.name}" title="Check for updates for ${app.name}" onclick="openUpdateModal('${app.container_name || app.id}','${app.name}')">${hasUpd ? '⬆★ Update Ready' : ('⬆ ' + T.update_app_btn)}</button>` : "";
-        const del = !app.builtin ? `<button aria-label="Remove ${app.name}" title="Remove ${app.name} from dashboard" onclick="if(confirm('Remove ${app.name} from dashboard?')) removeApp('${app.id}')">✕ ${T.remove_btn}</button>` : "";
+        const del = !app.builtin ? `<button aria-label="Remove ${app.name}" title="Remove ${app.name} from dashboard" onclick="openGuard('Remove ' + app.name + '?', 'Remove ' + app.name + ' from your AID dashboard?', 'Yes, remove from dashboard', () => removeApp(app.id))">✕ ${T.remove_btn}</button>` : "";
         const card = document.createElement("div");
         card.className = "app-card";
         card.innerHTML = `<div class="app-top">${APP_SVGS[app.id] || APP_SVGS.custom}<h2 class="app-name" title="${app.description || ""}">${app.name}</h2></div><div class="app-actions"><a class="btn btn-primary" aria-label="Open ${app.name}" title="Open ${app.name} in your browser" href="${resolveAppUrl(app)}" onclick="smartOpenCard(event, ${JSON.stringify(app).replace(/"/g, '&quot;')})">↗ ${T.open_app}</a>${ctrl}${jfBtn}${upd}${badge}${del}</div>`;
@@ -301,9 +301,37 @@
     function openJfModal(){document.getElementById("jfModal").showModal();jfLoad();jfLog();}
     async function jfLoad(){const b=document.getElementById("jfList");try{const d=await(await fetch("/api/jellyfin/backups")).json();b.innerHTML=(!d.backups||!d.backups.length)?"No backups yet.":d.backups.map(x=>`<div style="display:flex;justify-content:space-between;align-items:center;padding:.35rem 0;border-bottom:1px solid var(--border);"><span>${x.name} (${x.size_mb} MB)</span><button type="button" onclick="jfRes('${x.name}')">Restore</button></div>`).join("");}catch(e){b.textContent="Error loading backups.";}}
     async function jfBak(){const m=document.getElementById("jfMsg"),b=document.getElementById("jfBakBtn");b.disabled=true;m.textContent="Pausing Jellyfin briefly for cold backup...";try{const d=await(await fetch("/api/jellyfin/backup",{method:"POST"})).json();m.textContent=d.message||"Done.";jfLoad();loadApps();}catch(e){m.textContent="Backup failed.";}b.disabled=false;}
-    async function jfRes(n){if(!confirm("Restore "+n+"? Current config is saved safely."))return;const m=document.getElementById("jfMsg");m.textContent="Restoring "+n+"...";try{const d=await(await fetch("/api/jellyfin/restore",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({filename:n})})).json();m.textContent=d.message||"Restored.";loadApps();}catch(e){m.textContent="Restore failed.";}}
+    async function jfRes(n){openGuard("Restore " + n + "?", "Restore Jellyfin from backup " + n + "? Your current config will be backed up first.", "Yes, restore this backup", () => _doJfRes(n)); return; } async function _doJfRes(n) {const m=document.getElementById("jfMsg");m.textContent="Restoring "+n+"...";try{const d=await(await fetch("/api/jellyfin/restore",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({filename:n})})).json();m.textContent=d.message||"Restored.";loadApps();}catch(e){m.textContent="Restore failed.";}}
     async function jfImg(){const m=document.getElementById("jfMsg"),b=document.getElementById("jfImgBtn");b.disabled=true;m.textContent="Pulling latest Jellyfin image...";try{const d=await(await fetch("/api/jellyfin/update-image",{method:"POST"})).json();m.textContent=d.message||"Updated.";loadApps();}catch(e){m.textContent="Update failed.";}b.disabled=false;}
     async function jfLog(){const p=document.getElementById("jfPre");try{const d=await(await fetch("/api/jellyfin/logs")).json();p.textContent=d.logs||"No logs.";}catch(e){p.textContent="Error loading logs.";}}
   </script>
+
+<dialog id="guardModal" style="max-width:480px; width:92%; background:var(--surface); color:var(--text); border:1px solid var(--border); border-radius:10px; padding:1.25rem;">
+  <h3 id="guardTitle" style="margin-top:0;">Confirm Action</h3>
+  <p id="guardDesc" style="color:var(--muted);"></p>
+  <label style="display:flex; align-items:center; gap:0.65rem; min-height:44px; padding:0.5rem; border:1px solid var(--border); border-radius:6px; margin:0.75rem 0; cursor:pointer;">
+    <input type="checkbox" id="guardCb" style="width:22px; height:22px;" onchange="document.getElementById('guardGo').disabled=!this.checked">
+    <span id="guardLbl">I understand and want to continue</span>
+  </label>
+  <div style="display:flex; justify-content:flex-end; gap:0.6rem;">
+    <button type="button" id="guardCancel" onclick="document.getElementById('guardModal').close()">Cancel</button>
+    <button type="button" id="guardGo" style="background:#dc2626; color:#fff;" disabled>Confirm</button>
+  </div>
+</dialog>
+<script>
+let _gAction = null;
+function openGuard(title, desc, label, fn) {
+  _gAction = fn;
+  document.getElementById('guardTitle').textContent = title;
+  document.getElementById('guardDesc').textContent = desc;
+  document.getElementById('guardLbl').textContent = label;
+  const cb = document.getElementById('guardCb'), go = document.getElementById('guardGo');
+  cb.checked = false; go.disabled = true;
+  go.onclick = () => { document.getElementById('guardModal').close(); if (_gAction) _gAction(); };
+  document.getElementById('guardModal').showModal();
+  document.getElementById('guardCancel').focus();
+}
+</script>
+
 </body>
 </html>
