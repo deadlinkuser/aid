@@ -1,5 +1,15 @@
 #!/usr/bin/env bash
 set -euo pipefail
+# [NOTE] Keep ~/aid-install.sh synced with latest main during --upgrade
+if [[ "${1:-}" == "--upgrade" && -z "${AID_SELF_SYNCED:-}" ]]; then
+  RAW_URL="https://raw.githubusercontent.com/deadlinkuser/aid/main/aid-install.sh"
+  if curl -fsSL "$RAW_URL" -o "$HOME/aid-install.sh.tmp" 2>/dev/null && grep -q "set -euo pipefail" "$HOME/aid-install.sh.tmp"; then
+    mv "$HOME/aid-install.sh.tmp" "$HOME/aid-install.sh" && chmod +x "$HOME/aid-install.sh"
+    export AID_SELF_SYNCED=1
+    exec "$HOME/aid-install.sh" "$@"
+  fi
+  rm -f "$HOME/aid-install.sh.tmp"
+fi
 
 APP_NAME="aid"
 IMAGE="ghcr.io/deadlinkuser/aid:latest"
