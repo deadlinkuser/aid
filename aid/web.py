@@ -471,17 +471,18 @@ _REPOS = {"aid": "aid", "abr": "abr", "ave": "ave", "avf": "avf", "jellyfin": "e
 
 def _fetch_tag(repo: str) -> str:
     try:
-        u = "https:/" + f"/https://github.com{repo}/releases/latest"
-        with urllib.request.urlopen(urllib.request.Request(u, headers={"User-Agent": "AID-Dashboard"}), timeout=2.5) as r:
-            return str(json.loads(r.read().decode("utf-8")).get("tag_name", "")).lstrip("v")
+        u = f"https://github.com{repo}/tags?per_page=1"
+        with urllib.request.urlopen(urllib.request.Request(u, headers={"User-Agent": "AID-Dashboard"}), timeout=3.0) as r:
+            items = json.loads(r.read().decode("utf-8"))
+            return str(items[0].get("name", "")).lstrip("v") if items else ""
     except Exception:
         return ""
 
 @app.get("/api/updates-summary")
-async def api_updates_summary(request: Request):
+async def api_updates_summary(request: Request, force: int = 0):
     if not _is_authenticated(request):
         raise HTTPException(status_code=401, detail="Unauthorized")
-    if time.time() - _UPD_CACHE["ts"] < 3600 and _UPD_CACHE["data"]:
+    if not force and time.time() - _UPD_CACHE["ts"] < 900 and _UPD_CACHE["data"]:
         return {"updates": _UPD_CACHE["data"]}
     with ThreadPoolExecutor(max_workers=5) as ex:
         res = {k: {"available": bool(t and (t != __version__ if k == "aid" else True)), "tag": t} for k, t in zip(_REPOS.keys(), ex.map(_fetch_tag, _REPOS.values()))}
