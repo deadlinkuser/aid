@@ -180,7 +180,7 @@
     </label>
     <div class="modal-btns">
       <button type="button" onclick="document.getElementById('guardModal').close()">Cancel</button>
-      <button type="button" id="guardGo" class="btn-primary" disabled>Continue</button>
+      <button type="button" id="guardGo" class="btn-primary" disabled onclick="runGuard()">Continue</button>
     </div>
   </dialog>
 
@@ -203,6 +203,14 @@
       custom: `<svg viewBox="0 0 64 64" width="44" height="44" style="flex-shrink:0"><rect width="64" height="64" rx="12" fill="#334155"/><circle cx="32" cy="32" r="16" stroke="#FFF" stroke-width="3.5" fill="none"/><path d="M16 32H48M32 16C37 21 37 43 32 48M32 16C27 21 27 43 32 48" stroke="#94A3B8" stroke-width="2.5" fill="none"/></svg>`
     };
 
+    let GUARD_FN = null;
+    function runGuard() {
+      const cb = document.getElementById("guardCb");
+      if (!cb.checked) return;
+      document.getElementById("guardModal").close();
+      if (GUARD_FN) { const fn = GUARD_FN; GUARD_FN = null; fn(); }
+    }
+    let GUARD_FN=null;function runGuard(){if(!document.getElementById("guardCb").checked)return;document.getElementById("guardModal").close();if(GUARD_FN){const f=GUARD_FN;GUARD_FN=null;f();}}
     function openGuard(title, desc, label, onConfirm) {
       const dlg = document.getElementById("guardModal");
       document.getElementById("guardTitle").textContent = title;
@@ -210,7 +218,7 @@
       document.getElementById("guardLbl").textContent = label;
       const cb = document.getElementById("guardCb"), go = document.getElementById("guardGo");
       cb.checked = false; go.disabled = true; go.setAttribute("disabled", "disabled");
-      go.onclick = () => { if (!cb.checked) return; dlg.close(); onConfirm(); };
+      GUARD_FN = onConfirm;
       dlg.showModal();
     }
     function toast(msg) {
@@ -234,12 +242,14 @@
       document.getElementById("updActionBtn").style.display = "none";
       dlg.showModal();
       await fetch("/api/container/" + encodeURIComponent(app.container_name) + "/start", { method: "POST" });
-      for (let i = 0; i < 20; i++) {
+      for (let i = 0; i < 25; i++) {
         await new Promise(r => setTimeout(r, 600));
         try {
-          const c = new AbortController(); setTimeout(() => c.abort(), 450);
-          await fetch(targetUrl, { mode: "no-cors", signal: c.signal });
-          dlg.close(); loadApps(); window.open(targetUrl, "_blank", "noopener"); return;
+          const st = await (await fetch("/api/apps?lang=" + LANG)).json();
+          const cur = (st.apps || []).find(x => x.id === app.id);
+          if (cur && cur.state === "running") {
+            dlg.close(); loadApps(); window.open(targetUrl, "_blank", "noopener"); return;
+          }
         } catch (e) {}
       }
       document.getElementById("updBody").textContent = app.name + " is still starting. Click Open in a moment.";

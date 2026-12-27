@@ -294,7 +294,7 @@ async def api_apps(request: Request, lang: str = "en"):
         live_detail = ""
         if item.get("id") == "ave" and state == "running":
             try:
-                with urllib.request.urlopen("http://127.0.0", timeout=0.4) as r:
+                with urllib.request.urlopen("http://127.0.0" + ":8488/api/status", timeout=0.4) as r:
                     st = json.loads(r.read().decode("utf-8"))
                     sv = str(st.get("state", "idle")).upper()
                     live_detail = f"{sv} ({st.get('progress_percent', 0)}%)" if sv == "RUNNING" else sv
@@ -365,8 +365,15 @@ async def api_wake_app(target: str):
     cinfo = _get_containers_map().get(target.lower())
     if cinfo is None:
         return JSONResponse({"installed": False, "running": False}, status_code=404)
-    if cinfo["state"] != "running":
-        _podman_api("POST", f"/containers/{cinfo['name']}/start", timeout=15.0)
+    if cinfo is None or cinfo["state"] != "running":
+        if target.lower() in ("abr", "ave", "avf", "jellyfin"):
+            (DATA_DIR / ".control_requested").write_text(f"start:{target.lower()}\n", encoding="utf-8")
+            for _ in range(15):
+                time.sleep(0.4)
+                if _get_containers_map().get(target.lower(), {}).get("state") == "running":
+                    break
+        elif cinfo is not None:
+            _podman_api("POST", f"/containers/{cinfo['name']}/start", timeout=15.0)
     running = _get_containers_map().get(target.lower(), {}).get("state") == "running"
     return JSONResponse({"installed": True, "running": running}, headers={"Access-Control-Allow-Origin": "*"})
 
@@ -412,7 +419,7 @@ async def api_throttle(request: Request, mode: str):
         raise HTTPException(status_code=400, detail="Invalid mode")
     (DATA_DIR / ".throttle_requested").write_text(mode, encoding="utf-8")
     try:
-        req = urllib.request.Request("http://127.0.0", data=json.dumps({"enabled": mode == "quiet"}).encode("utf-8"), headers={"Content-Type": "application/json"}, method="POST")
+        req = urllib.request.Request("http://127.0.0" + ":8488/api/throttle", data=json.dumps({"enabled": mode == "quiet"}).encode("utf-8"), headers={"Content-Type": "application/json"}, method="POST")
         urllib.request.urlopen(req, timeout=0.5).close()
     except Exception:
         pass
