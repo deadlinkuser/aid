@@ -7,7 +7,9 @@
   <style>
     :root { --bg:#0f172a; --surface:#1e293b; --surface-2:#273549; --border:#334155; --text:#f8fafc; --muted:#94a3b8; --primary:#2563eb; --ok-bg:rgba(14,165,233,.16); --ok-fg:#38bdf8; --stop-bg:rgba(245,158,11,.16); --stop-fg:#fbbf24; }
     [data-theme="light"] { --bg:#f1f5f9; --surface:#ffffff; --surface-2:#e2e8f0; --border:#cbd5e1; --text:#0f172a; --muted:#475569; --primary:#1d4ed8; --ok-bg:rgba(2,132,199,.14); --ok-fg:#0369a1; --stop-bg:rgba(217,119,6,.15); --stop-fg:#b45309; }
-    * { box-sizing:border-box; }
+    * { box-sizing:border-box; scrollbar-width: auto; }
+    ::-webkit-scrollbar { width: 16px; height: 16px; }
+    ::-webkit-scrollbar-thumb { background: #475569; border-radius: 6px; border: 2px solid var(--bg); }
     html, body { margin:0; overflow-x:hidden; max-width:100vw; font-family:system-ui,-apple-system,sans-serif; background:var(--bg); color:var(--text); line-height:1.45; }
     .btn-update-ready { background:#d97706 !important; border-color:#f59e0b !important; color:#ffffff !important; }
     header { background:var(--surface); border-bottom:1px solid var(--border); padding:1rem 1.5rem; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:1rem; }
@@ -17,16 +19,6 @@
     .brand p { margin:0; font-size:.88rem; color:var(--muted); }
     .toolbar { display:flex; flex-wrap:wrap; align-items:center; gap:.6rem; }
     button, .btn { min-height: 44px; border:1px solid var(--border); background:var(--surface-2); color:var(--text); padding:.55rem .9rem; border-radius:8px; font-size:.92rem; font-weight:600; cursor:pointer; text-decoration:none; display:inline-flex; align-items:center; gap:.45rem; }
-    .drawer-bg { display:none; position:fixed; inset:0; background:rgba(2,6,23,.72); z-index:90; }
-    .drawer-bg.open { display:block; }
-    .drawer { position:fixed; top:0; right:-400px; width:min(380px,92vw); height:100vh; background:var(--surface); border-left:1px solid var(--border); padding:1.15rem; overflow-y:auto; z-index:100; transition:right .2s ease; display:flex; flex-direction:column; gap:.9rem; }
-    .drawer.open { right:0; }
-    .drawer-box { background:var(--bg); border:1px solid var(--border); border-radius:10px; padding:.85rem; display:flex; flex-direction:column; gap:.6rem; }
-    .drawer-box label { font-size:.85rem; color:var(--muted); display:flex; flex-direction:column; gap:.3rem; }
-    .drawer-box input, .drawer-box select { min-height:44px; padding:.5rem .65rem; border-radius:8px; border:1px solid var(--border); background:var(--surface); color:var(--text); font-size:.92rem; }
-    body.sb-wide * { scrollbar-width: auto; }
-    body.sb-wide ::-webkit-scrollbar { width: 16px; }
-    body.sb-wide ::-webkit-scrollbar-thumb { background: #475569; border-radius: 6px; border: 2px solid var(--bg); }
     button:hover, .btn:hover { filter:brightness(1.08); }
     .btn-primary { background:var(--primary); border-color:var(--primary); color:#fff; }
     main { max-width:1280px; margin:1.5rem auto; padding:0 1.25rem; }
@@ -44,21 +36,21 @@
     .apps-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(280px,1fr)); gap:1.1rem; }
     .app-card { background:var(--surface); border:1px solid var(--border); border-radius:14px; padding:1.15rem; display:flex; flex-direction:column; justify-content:space-between; gap:1rem; }
     .app-top { display:flex; align-items:center; gap:.85rem; }
-    .app-top img { width:46px; height:46px; border-radius:12px; object-fit:cover; background:var(--surface-2); flex-shrink:0; }
     .app-name { margin:0; font-size:1.1rem; }
     .badge { font-size:.8rem; font-weight:700; padding:.35rem .65rem; border-radius:8px; white-space:nowrap; display:inline-flex; align-items:center; }
     .badge-running { background:var(--ok-bg); color:var(--ok-fg); }
     .badge-stopped { background:var(--stop-bg); color:var(--stop-fg); }
     .app-actions { display:flex; flex-wrap:wrap; align-items:center; gap:.45rem; }
     .app-actions .btn-primary { flex:1; justify-content:center; }
-    dialog { background:var(--surface); color:var(--text); border:1px solid var(--border); border-radius:14px; padding:1.4rem; width:100%; max-width:440px; }
-    dialog::backdrop { background:rgba(0,0,0,.6); }
+    dialog { background:var(--surface); color:var(--text); border:1px solid var(--border); border-radius:14px; padding:1.35rem; width:94%; max-width:520px; max-height:90vh; overflow-y:auto; }
+    dialog::backdrop { background:rgba(2,6,23,.72); }
     dialog label { display:block; font-size:.88rem; margin-top:.75rem; font-weight:600; }
-    dialog input { width:100%; padding:.6rem; margin-top:.3rem; border-radius:8px; border:1px solid var(--border); background:var(--bg); color:var(--text); }
-    .modal-btns { display:flex; justify-content:flex-end; gap:.6rem; margin-top:1.2rem; }
+    dialog input, dialog select { width:100%; min-height:44px; padding:.55rem .65rem; margin-top:.3rem; border-radius:8px; border:1px solid var(--border); background:var(--bg); color:var(--text); font-size:.92rem; }
+    .menu-box { background:var(--bg); border:1px solid var(--border); border-radius:10px; padding:.9rem; margin-bottom:.85rem; display:flex; flex-direction:column; gap:.6rem; }
+    .modal-btns { display:flex; flex-wrap:wrap; justify-content:flex-end; gap:.6rem; margin-top:1.1rem; }
     footer { max-width:1280px; margin:2rem auto 1.5rem; padding:0 1.25rem; font-size:.86rem; color:var(--muted); display:flex; flex-wrap:wrap; justify-content:space-between; gap:.75rem; }
     footer a { color:var(--ok-fg); }
-    #toast { position:fixed; bottom:1.25rem; right:1.25rem; background:var(--surface-2); border:1px solid var(--primary); color:var(--text); padding:.75rem 1rem; border-radius:10px; display:none; z-index:99; font-size:.9rem; }
+    #toast { position:fixed; bottom:1.25rem; right:1.25rem; background:var(--surface-2); border:1px solid var(--primary); color:var(--text); padding:.75rem 1rem; border-radius:10px; display:none; z-index:200; font-size:.9rem; }
   </style>
 </head>
 <body>
@@ -69,220 +61,101 @@
     </div>
     <div class="toolbar">
       <button id="opsBtn" onclick="toggleOps()" aria-label="Toggle Running Operations Summary" title="Show or hide live processor, memory, hard drive space, and running services.">📊 {{ t.ops_toggle }}: <span id="opsState">OFF</span></button>
-      <button id="throttleBtn" onclick="toggleThrottle()" aria-label="Toggle Quiet Mode" title="Slows down background video and file tools so your computer stays fast and quiet.">🐢 Quiet Mode: <span id="throttleState">OFF</span></button>
-      <button id="menuBtn" class="btn-primary" aria-expanded="false" aria-controls="aidDrawer" onclick="toggleMenu(true)" title="Open settings, add app, language, updates, and security options">☰ Menu</button>
+      <button id="throttleBtn" onclick="toggleThrottle()" aria-label="Toggle Quiet Mode" title="Caps background video encoding to 1 low-priority core (nice 19 & idle disk I/O) so Steam games, video calls, and movie nights stay smooth without harming active encodes.">🐢 Quiet Mode: <span id="throttleState">OFF</span></button>
+      <button id="menuBtn" class="btn-primary" aria-haspopup="dialog" onclick="document.getElementById('menuModal').showModal()" title="Open settings, reorder cards, Quadlet generator, folder paths, language, and updates">☰ Menu</button>
     </div>
   </header>
   <main>
     <section id="opsPanel"><div class="ops-grid"><div class="ops-col"><h3>{{ t.ops_system_title }}</h3><div id="opsSystemBody">Loading...</div></div><div class="ops-col"><h3>{{ t.ops_services_title }}</h3><div id="opsServicesBody">Loading...</div></div></div></section>
     <div class="apps-scroll-area"><div class="apps-grid" id="appsGrid"></div></div>
   </main>
-  <dialog id="addModal"><form method="dialog" onsubmit="saveOutsideApp(event)"><h2 style="margin-top:0">{{ t.modal_title }}</h2><label>{{ t.modal_name }}</label><input id="newAppName" required placeholder="Home Assistant"><label>{{ t.modal_url }}</label><input id="newAppUrl" required placeholder=":8123"><label>Container Name (optional — enables Start/Stop & 1-Click Image Update)</label><input id="newAppContainer" placeholder="example: plex or my-test-app">
-      <label>{{ t.modal_desc }}</label><input id="newAppDesc" placeholder="Smart home controls"><label>{{ t.modal_icon }}</label><input id="newAppIcon" placeholder="Optional image path or link"><div class="modal-btns"><button type="button" onclick="document.getElementById('addModal').close()">{{ t.modal_cancel }}</button><button type="submit" class="btn-primary">{{ t.modal_save }}</button></div></form></dialog>
-  <dialog id="updateModal"><h2 id="updTitle" style="margin-top:0">Check for Updates</h2><p id="updBody" style="color:var(--muted)">Checking...</p><div class="modal-btns"><button type="button" onclick="document.getElementById('updateModal').close()">Close</button><button type="button" id="updActionBtn" class="btn-primary" style="display:none">Upgrade Now</button></div></dialog>
-  <footer><span>AID v{{ version }} — Simple home server hub</span><span>{{ t.feedback_prompt }}: <a href="#" onclick="openBlindEmail(event)">✉️ Email Feedback</a> &nbsp;|&nbsp; <a id="fbLink" href="#" target="_blank" rel="noopener">GitHub Feedback Form</a></span></footer>
-  <div id="toast" role="status"></div>
-  <script>
-    const LANG = "{{ lang }}";
-    let UPDATE_MAP = {};
-    const T = {{ t | tojson }};
-    let opsOpen = localStorage.getItem("aid_ops_open") === "1";
-    let quietOn = localStorage.getItem("aid_quiet") === "1";
-    document.getElementById("fbLink").href = "https://github.com";
 
-    
-    const APP_SVGS = {
-      jellyfin: `<svg viewBox="0 0 64 64" width="44" height="44" style="flex-shrink:0"><rect width="64" height="64" rx="12" fill="#6D28D9"/><path d="M32 13C24 13 13 41 17 47C21 53 43 53 47 47C51 41 40 13 32 13Z" stroke="#FFF" stroke-width="4" fill="#A78BFA" fill-opacity="0.35"/><polygon points="28,26 40,33 28,40" fill="#FFF"/></svg>`,
-      abr: `<svg viewBox="0 0 64 64" width="44" height="44" style="flex-shrink:0"><rect width="64" height="64" rx="12" fill="#0F766E"/><rect x="13" y="21" width="38" height="22" rx="5" stroke="#FFF" stroke-width="3.5" fill="none"/><path d="M21 32H37M32 27L37 32L32 37" stroke="#5EEAD4" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
-      ave: `<svg viewBox="0 0 64 64" width="44" height="44" style="flex-shrink:0"><rect width="64" height="64" rx="12" fill="#B45309"/><rect x="14" y="18" width="36" height="28" rx="4" stroke="#FFF" stroke-width="3.5" fill="none"/><polygon points="27,25 40,32 27,39" fill="#FDE68A"/></svg>`,
-      avf: `<svg viewBox="0 0 64 64" width="44" height="44" style="flex-shrink:0"><rect width="64" height="64" rx="12" fill="#0369A1"/><circle cx="29" cy="29" r="12" stroke="#FFF" stroke-width="3.5" fill="none"/><line x1="38" y1="38" x2="49" y2="49" stroke="#7DD3FC" stroke-width="4" stroke-linecap="round"/></svg>`,
-      custom: `<svg viewBox="0 0 64 64" width="44" height="44" style="flex-shrink:0"><rect width="64" height="64" rx="12" fill="#334155"/><circle cx="32" cy="32" r="16" stroke="#FFF" stroke-width="3.5" fill="none"/><path d="M16 32H48M32 16C37 21 37 43 32 48M32 16C27 21 27 43 32 48" stroke="#94A3B8" stroke-width="2.5" fill="none"/></svg>`
-    };
-
-    
-    async function smartOpenCard(ev, app) {
-      const targetUrl = resolveAppUrl(app);
-      if (app.state === "running" || !app.container_name) return;
-      ev.preventDefault();
-      const dlg = document.getElementById("updateModal"), title = document.getElementById("updTitle"), body = document.getElementById("updBody"), btn = document.getElementById("updActionBtn");
-      title.textContent = "Starting " + app.name + "...";
-      body.textContent = "Starting " + app.name + " service — your new tab will open automatically as soon as it is ready.";
-      btn.style.display = "none";
-      dlg.showModal();
-      await fetch("/api/container/" + encodeURIComponent(app.container_name) + "/start", { method: "POST" });
-      for (let i = 0; i < 20; i++) {
-        await new Promise(r => setTimeout(r, 600));
-        try {
-          const ctrl = new AbortController(); setTimeout(() => ctrl.abort(), 450);
-          await fetch(targetUrl, { mode: "no-cors", signal: ctrl.signal });
-          dlg.close(); loadApps(); window.open(targetUrl, "_blank", "noopener"); return;
-        } catch (e) {}
-      }
-      body.textContent = app.name + " took longer than expected to wake up. Click Open again in a moment.";
-    }
-
-    function toast(msg) { const el = document.getElementById("toast"); el.textContent = msg; el.style.display = "block"; setTimeout(() => { el.style.display = "none"; }, 3800); }
-    function resolveAppUrl(app) {
-      const h = window.location.hostname, p = window.location.protocol;
-      if (app.url) return app.url.startsWith(":") ? (p + "//" + h + app.url) : (app.url.startsWith("http") ? app.url : (p + "//" + app.url));
-      return app.port ? (p + "//" + h + ":" + app.port) : "#";
-    }
-
-    async function checkAutoBadges() {
-      try {
-        const r = await fetch("/api/updates-summary");
-        if (!r.ok) return;
-        const d = await r.json();
-        UPDATE_MAP = d.updates || {};
-        if (UPDATE_MAP.aid?.available) {
-          const mb = document.getElementById("menuBtn");
-          if (mb) mb.textContent = "☰ Menu ●";
-        }
-        loadApps();
-      } catch (e) {}
-    }
-    async function loadApps() {
-      const res = await fetch("/api/apps?lang=" + LANG);
-      const data = await res.json();
-      const grid = document.getElementById("appsGrid");
-      grid.innerHTML = "";
-      for (const app of data.apps) {
-        const isRun = app.state === "running";
-        const badge = `<span class="badge ${isRun ? "badge-running" : "badge-stopped"}">${isRun ? ("● " + (app.live_detail || T.status_running)) : ("■ " + T.status_stopped)}</span>`;
-        const ctrl = app.can_control ? (isRun ? `<button aria-label="Stop ${app.name}" title="Safely stop ${app.name}" onclick="openGuard('Stop ' + app.name + '?', 'Safely stop the ' + app.name + ' background service?', 'Yes, stop ' + app.name, () => controlContainer(app.container_name, 'stop'))">⏹ ${T.stop_btn}</button>` : `<button aria-label="Start ${app.name}" title="Start ${app.name}" onclick="controlContainer('${app.container_name}','start')">▶ ${T.start_btn}</button>`) : "";
-        const hasUpd = UPDATE_MAP[app.id]?.available; const jfBtn = app.id === "jellyfin" ? `<button aria-label="Manage Jellyfin" onclick="openJfModal()">⚙️ Manage</button>` : ""; const upd = app.managed ? `<button class="${hasUpd ? 'btn-update-ready' : ''}" aria-label="Update ${app.name}" title="Check for updates for ${app.name}" onclick="openUpdateModal('${app.container_name || app.id}','${app.name}')">${hasUpd ? '⬆★ Update Ready' : ('⬆ ' + T.update_app_btn)}</button>` : "";
-        const del = !app.builtin ? `<button aria-label="Remove ${app.name}" title="Remove ${app.name} from dashboard" onclick="openGuard('Remove ' + app.name + '?', 'Remove ' + app.name + ' from your AID dashboard?', 'Yes, remove from dashboard', () => removeApp(app.id))">✕ ${T.remove_btn}</button>` : "";
-        const card = document.createElement("div");
-        card.className = "app-card";
-        card.innerHTML = `<div class="app-top">${APP_SVGS[app.id] || APP_SVGS.custom}<h2 class="app-name" title="${app.description || ""}">${app.name}</h2></div><div class="app-actions"><a class="btn btn-primary" aria-label="Open ${app.name}" title="Open ${app.name} in your browser" href="${resolveAppUrl(app)}" onclick="smartOpenCard(event, ${JSON.stringify(app).replace(/"/g, '&quot;')})">↗ ${T.open_app}</a>${ctrl}${jfBtn}${upd}${badge}${del}</div>`;
-        grid.appendChild(card);
-      }
-    }
-
-    async function controlContainer(name, action) {
-      toast(action.toUpperCase() + ": " + name + "...");
-      const res = await fetch("/api/container/" + encodeURIComponent(name) + "/" + action, { method: "POST" });
-      if (res.ok) { setTimeout(loadApps, 1800); if (opsOpen) setTimeout(loadOps, 1800); }
-    }
-
-    async function openUpdateModal(target, label) {
-      const dlg = document.getElementById("updateModal"), title = document.getElementById("updTitle"), body = document.getElementById("updBody"), btn = document.getElementById("updActionBtn");
-      title.textContent = label + " — Update"; body.textContent = "Checking for updates..."; btn.style.display = "none"; dlg.showModal();
-      try {
-        const res = await fetch("/api/version/" + encodeURIComponent(target));
-        const d = await res.json();
-        if (d.update_available) {
-          body.textContent = "Ready to update " + label + " (latest" + (d.remote ? ": v" + d.remote : " release") + "). Backups are saved automatically.";
-          btn.style.display = "inline-flex";
-          btn.onclick = async () => { btn.disabled = true; const r = await fetch("/api/upgrade/" + encodeURIComponent(target), { method: "POST" }); const o = await r.json(); body.textContent = o.message || "Upgrade started!"; btn.style.display = "none"; btn.disabled = false; };
-        } else { body.textContent = label + " is already up to date (v" + d.local + ")."; }
-      } catch (e) { body.textContent = "Could not check remote version right now."; }
-    }
-
-    async function saveOutsideApp(e) {
-      e.preventDefault();
-      const res = await fetch("/api/apps", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ name: document.getElementById("newAppName").value, url: document.getElementById("newAppUrl").value, container_name: document.getElementById("newAppContainer").value, description: document.getElementById("newAppDesc").value, icon: document.getElementById("newAppIcon").value }) });
-      if (res.ok) { document.getElementById("addModal").close(); e.target.reset(); toast("App added!"); loadApps(); }
-    }
-    async function removeApp(id) { await fetch("/api/apps/" + encodeURIComponent(id), { method: "DELETE" }); loadApps(); }
-
-    async function loadOps() {
-      const data = await (await fetch("/api/ops")).json();
-      const cpuPct = Math.min(100, Math.round((data.cpu.load1 / data.cpu.cores) * 100));
-      let sysHtml = `<div class="bar-wrap"><div class="bar-label"><span>${T.cpu_load}</span><span>${data.cpu.load1} (${data.cpu.cores} cores)</span></div><div class="bar-track"><div class="bar-fill" style="width:${cpuPct}%"></div></div></div><div class="bar-wrap"><div class="bar-label"><span>${T.memory_usage}</span><span>${data.memory.used_gb} / ${data.memory.total_gb} GB (${data.memory.pct}%)</span></div><div class="bar-track"><div class="bar-fill" style="width:${data.memory.pct}%"></div></div></div><div style="font-size:.85rem;font-weight:600;margin:.6rem 0 .35rem;color:var(--muted)">${T.storage_mounts}</div>`;
-      for (const m of data.mounts) sysHtml += `<div class="bar-wrap"><div class="bar-label"><span>${m.path}</span><span>${m.used_gb} / ${m.total_gb} GB (${m.pct}%)</span></div><div class="bar-track"><div class="bar-fill" style="width:${m.pct}%"></div></div></div>`;
-      document.getElementById("opsSystemBody").innerHTML = sysHtml;
-      document.getElementById("opsServicesBody").innerHTML = !data.containers.length ? `<div style="color:var(--muted);font-size:.88rem">No active containers detected.</div>` : data.containers.map(c => `<div class="svc-row"><span><strong>${c.name}</strong></span><span>${c.state === "running" ? ("● " + c.uptime) : ("■ " + T.status_stopped)}</span></div>`).join("");
-    }
-
-    function toggleOps() { opsOpen = !opsOpen; localStorage.setItem("aid_ops_open", opsOpen ? "1" : "0"); applyOpsState(); }
-    function applyOpsState() { const p = document.getElementById("opsPanel"), l = document.getElementById("opsState"); if (opsOpen) { p.classList.add("open"); l.textContent = "ON"; loadOps(); } else { p.classList.remove("open"); l.textContent = "OFF"; } }
-    function applyThrottleState() { document.getElementById("throttleState").textContent = quietOn ? "ON" : "OFF"; }
-    async function toggleThrottle() { quietOn = !quietOn; localStorage.setItem("aid_quiet", quietOn ? "1" : "0"); applyThrottleState(); await fetch("/api/throttle/" + (quietOn ? "quiet" : "normal"), { method: "POST" }); toast(quietOn ? "Quiet Mode ON: background tools throttled." : "Quiet Mode OFF: normal speed."); }
-    function openBlindEmail(e) { e.preventDefault(); const a = ["deadlinkuser", "proton.me"].join("@"); window.open("mailto:" + a + "?subject=" + encodeURIComponent("AID Feedback (v{{ version }})") + "&body=" + encodeURIComponent("App (AID / Jellyfin / ABR / AVE / AVF):\nIdea or issue:\n"), "_blank", "noopener"); }
-    function switchLang() { window.location.href = "/?lang=" + (LANG === "en" ? "de" : "en"); }
-    function toggleTheme() { const r = document.documentElement, n = r.getAttribute("data-theme") === "dark" ? "light" : "dark"; r.setAttribute("data-theme", n); localStorage.setItem("aid_theme", n); }
-
-    const savedTheme = localStorage.getItem("aid_theme");
-    if (savedTheme) document.documentElement.setAttribute("data-theme", savedTheme);
-    applyThrottleState(); applyOpsState(); loadApps(); checkAutoBadges(); setInterval(() => { loadApps(); if (opsOpen) loadOps(); }, 10000);
-  </script>
-  <div id="drawerBg" class="drawer-bg" onclick="toggleMenu(false)"></div>
-  <aside id="aidDrawer" class="drawer" role="dialog" aria-modal="true" aria-label="AID Menu">
-    <div style="display:flex;justify-content:space-between;align-items:center;">
-      <strong style="font-size:1.05rem;">☰ AID Menu &amp; Settings</strong>
-      <button type="button" onclick="toggleMenu(false)" title="Close menu">✕ Close</button>
+  <dialog id="menuModal" aria-label="AID Menu & Settings">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:.85rem;">
+      <h2 style="margin:0;font-size:1.15rem;">☰ AID Menu &amp; Settings</h2>
+      <button type="button" onclick="document.getElementById('menuModal').close()">✕ Close</button>
     </div>
-    <div class="drawer-box">
+    <div class="menu-box">
       <strong>📖 Plain-English How-To</strong>
-      <span style="font-size:.85rem;color:var(--muted)">• Click <b>Open</b> on any card to launch it (stopped apps wake up automatically).<br>• Turn on <b>Quiet Mode</b> during video calls or movie night so background tools stay gentle.</span>
+      <span style="font-size:.85rem;color:var(--muted)">• Click <b>Open</b> on any card to launch it (stopped apps wake up automatically).<br>• Turn on <b>Quiet Mode</b> while playing Steam games, joining video calls, or watching movies so background encodes yield CPU &amp; disk priority safely.</span>
     </div>
-    <div class="drawer-box">
-      <strong>🧩 Apps &amp; Updates</strong>
-      <button type="button" class="btn-primary" onclick="toggleMenu(false); document.getElementById('addModal').showModal()" title="Add another web app or bookmark to this dashboard">{{ t.add_app_btn }}</button>
-      <button type="button" onclick="toggleMenu(false); openUpdateModal('aid', 'AID Hub')" title="Check for updates to AID Hub">🔄 {{ t.check_updates }}</button>
+    <div class="menu-box">
+      <strong>🧩 Apps, Order &amp; Tools</strong>
+      <button type="button" class="btn-primary" onclick="document.getElementById('menuModal').close(); document.getElementById('addModal').showModal()">{{ t.add_app_btn }}</button>
+      <button type="button" onclick="document.getElementById('menuModal').close(); openOrderModal()">⇅ Reorder Dashboard Cards</button>
+      <button type="button" onclick="document.getElementById('menuModal').close(); openQuadletModal()">📦 Visual Quadlet Generator</button>
+      <button type="button" onclick="document.getElementById('menuModal').close(); openPathsModal()">📁 Quick Folder Paths</button>
+      <button type="button" onclick="document.getElementById('menuModal').close(); openUpdateModal('aid', 'AID Hub')">🔄 {{ t.check_updates }}</button>
     </div>
-    <div class="drawer-box">
-            <strong>🌐 Language &amp; Display</strong>
+    <div class="menu-box">
+      <strong>🌐 Language &amp; Display</strong>
       <div style="display:flex;align-items:center;justify-content:space-between;gap:.4rem;">
         <span style="font-size:.85rem;color:var(--muted);">Text Size</span>
         <div style="display:flex;gap:.35rem;align-items:center;">
-          <button type="button" onclick="stepScale(-10)" title="Decrease text size">A-</button>
+          <button type="button" onclick="stepScale(-10)">A-</button>
           <span id="scaleVal" style="min-width:46px;text-align:center;font-weight:700;font-size:.88rem;">100%</span>
-          <button type="button" onclick="stepScale(10)" title="Increase text size">A+</button>
+          <button type="button" onclick="stepScale(10)">A+</button>
         </div>
       </div>
       <label>Language
-        <select onchange="window.location.href='/?lang='+this.value" title="Choose interface language">
+        <select onchange="window.location.href='/?lang='+this.value">
           <option value="en" {{ 'selected' if lang == 'en' else '' }}>English (EN)</option>
           <option value="de" {{ 'selected' if lang == 'de' else '' }}>Deutsch (DE)</option>
-          <option value="fr" {{ 'selected' if lang == 'fr' else '' }}>Français (FR)</option>
           <option value="es" {{ 'selected' if lang == 'es' else '' }}>Español (ES)</option>
+          <option value="fr" {{ 'selected' if lang == 'fr' else '' }}>Français (FR)</option>
+          <option value="it" {{ 'selected' if lang == 'it' else '' }}>Italiano (IT)</option>
         </select>
       </label>
-      <button type="button" onclick="toggleTheme()" title="Switch between dark and light themes">🌓 {{ t.theme_toggle }}</button>
-      <button type="button" id="sbBtn" onclick="toggleSb()" title="Switch between wide and thin scrollbars">↕ Scrollbar: Wide</button>
+      <button type="button" onclick="toggleTheme()">🌓 {{ t.theme_toggle }}</button>
     </div>
-    <div class="drawer-box">
+    <div class="menu-box">
       <strong>🔒 Login Security — {{ "Enabled (" + auth_user + ")" if auth_enabled else "Disabled" }}</strong>
       <form method="post" action="/api/auth/update" style="display:flex;flex-direction:column;gap:.5rem;">
         {% if auth_enabled %}<label>Current Password <input type="password" name="current_pw" autocomplete="current-password" required></label>{% endif %}
         <label>Username <input type="text" name="new_user" value="{{ auth_user }}" autocomplete="username" required></label>
         <label>New Password (blank to disable) <input type="password" name="new_pw" autocomplete="new-password" placeholder="Optional"></label>
-        <button type="submit" title="Save login settings">Save Login Settings</button>
+        <button type="submit">Save Login Settings</button>
       </form>
-      {% if auth_enabled %}<a class="btn" href="/logout" style="justify-content:center;" title="Sign out of AID">{{ t.logout }}</a>{% endif %}
+      {% if auth_enabled %}<a class="btn" href="/logout" style="justify-content:center;">{{ t.logout }}</a>{% endif %}
     </div>
-  </aside>
-  <script>
-    function toggleMenu(open) {
-      document.getElementById("aidDrawer").classList.toggle("open", open);
-      document.getElementById("drawerBg").classList.toggle("open", open);
-      document.getElementById("menuBtn").setAttribute("aria-expanded", open ? "true" : "false");
-    }
-    function applySb(m) { document.body.className = m === "thin" ? "sb-thin" : "sb-wide"; const b = document.getElementById("sbBtn"); if (b) b.textContent = m === "thin" ? "↕ Scrollbar: Thin" : "↕ Scrollbar: Wide"; }
-    function toggleSb() { const n = localStorage.getItem("aid_sb") === "thin" ? "wide" : "thin"; localStorage.setItem("aid_sb", n); applySb(n); }
-    applySb(localStorage.getItem("aid_sb") || "wide");
-    function applyScale(pct) {
-      const clamped = Math.max(90, Math.min(135, pct));
-      document.documentElement.style.fontSize = clamped + "%";
-      const lbl = document.getElementById("scaleVal");
-      if (lbl) lbl.textContent = clamped + "%";
-      localStorage.setItem("aid_scale", String(clamped));
-    }
-    function stepScale(delta) {
-      const cur = parseInt(localStorage.getItem("aid_scale") || "100", 10);
-      applyScale(cur + delta);
-    }
-    applyScale(parseInt(localStorage.getItem("aid_scale") || "100", 10));
-    document.addEventListener("keydown", (e) => { if (e.key === "Escape") toggleMenu(false); });
-  </script>
-  <dialog id="jfModal" style="max-width:600px;width:94%;">
+  </dialog>
+
+  <dialog id="orderModal">
+    <div style="display:flex;justify-content:space-between;align-items:center;">
+      <h2 style="margin:0;">⇅ Reorder Dashboard Cards</h2>
+      <button type="button" onclick="document.getElementById('orderModal').close()">✕ Close</button>
+    </div>
+    <p style="color:var(--muted);font-size:.88rem;">Move cards up or down here so your main dashboard stays safe from accidental clicks.</p>
+    <div id="orderList" style="display:flex;flex-direction:column;gap:.45rem;"></div>
+    <div class="modal-btns"><button type="button" onclick="document.getElementById('orderModal').close()">Cancel</button><button type="button" class="btn-primary" onclick="saveCardOrder()">Save Card Order</button></div>
+  </dialog>
+
+  <dialog id="quadletModal" style="max-width:580px;">
+    <div style="display:flex;justify-content:space-between;align-items:center;"><h2 style="margin:0;">📦 Visual Quadlet Generator</h2><button type="button" onclick="document.getElementById('quadletModal').close()">✕ Close</button></div>
+    <label>Unit Type <select id="qKind" onchange="toggleQuadletFields()"><option value="container">Container (.container)</option><option value="network">Network (.network)</option><option value="pod">Pod (.pod)</option></select></label>
+    <label>Unit Name <input id="qName" placeholder="example: immich or media-net"></label>
+    <div id="qContainerFields"><label>Container Image <input id="qImage" placeholder="ghcr.io/immich-app/immich-server:release"></label><label>Publish Port (optional) <input id="qPort" placeholder="127.0.0.1:2283:2283"></label><label>Volume Mount (optional) <input id="qVol" placeholder="/home/user/containers/app/data:/data:Z"></label><label>Network (optional) <input id="qNet" placeholder="media-net.network"></label></div>
+    <div id="qNetworkFields" style="display:none;"><label>Subnet (optional) <input id="qSubnet" placeholder="10.89.10.0/24"></label></div>
+    <details style="margin-top:.75rem;background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:.6rem;"><summary style="cursor:pointer;font-weight:600;">Advanced: Rootful (/etc/containers/systemd) Option</summary><label>Scope <select id="qScope"><option value="rootless" selected>Rootless (~/.config/containers/systemd — Recommended)</option><option value="rootful">Rootful (/etc/containers/systemd — Preview &amp; Copy)</option></select></label></details>
+    <pre id="qOut" style="display:none;background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:.75rem;margin-top:.75rem;font-size:.8rem;white-space:pre-wrap;"></pre>
+    <div class="modal-btns"><button type="button" onclick="document.getElementById('quadletModal').close()">Close</button><button type="button" class="btn-primary" onclick="generateQuadlet()">Generate Quadlet</button></div>
+  </dialog>
+
+  <dialog id="pathsModal" style="max-width:560px;">
+    <div style="display:flex;justify-content:space-between;align-items:center;"><h2 style="margin:0;">📁 Quick Folder Paths</h2><button type="button" onclick="document.getElementById('pathsModal').close()">✕ Close</button></div>
+    <div id="pathsList" style="display:flex;flex-direction:column;gap:.5rem;margin-top:.75rem;">Loading...</div>
+  </dialog>
+
+  <dialog id="addModal"><form method="dialog" onsubmit="saveOutsideApp(event)"><h2 style="margin-top:0">{{ t.modal_title }}</h2><label>{{ t.modal_name }}</label><input id="newAppName" required placeholder="Home Assistant"><label>{{ t.modal_url }}</label><input id="newAppUrl" required placeholder=":8123"><label>Container Name (optional — enables Start/Stop &amp; 1-Click Image Update)</label><input id="newAppContainer" placeholder="example: plex or my-test-app"><label>{{ t.modal_desc }}</label><input id="newAppDesc" placeholder="Smart home controls"><label>{{ t.modal_icon }}</label><input id="newAppIcon" placeholder="Optional image path or link"><div class="modal-btns"><button type="button" onclick="document.getElementById('addModal').close()">{{ t.modal_cancel }}</button><button type="submit" class="btn-primary">{{ t.modal_save }}</button></div></form></dialog>
+
+  <dialog id="updateModal"><h2 id="updTitle" style="margin-top:0">Check for Updates</h2><p id="updBody" style="color:var(--muted)">Checking...</p><div class="modal-btns"><button type="button" onclick="document.getElementById('updateModal').close()">Close</button><button type="button" id="updActionBtn" class="btn-primary" style="display:none">Upgrade Now</button></div></dialog>
+
+  <dialog id="jfModal" style="max-width:600px;">
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:.75rem;">
       <h2 style="margin:0;">🎬 Jellyfin Management</h2>
       <button type="button" onclick="document.getElementById('jfModal').close()">✕ Close</button>
     </div>
-    <p id="jfMsg" style="color:var(--ok-fg);font-weight:600;margin-top:0;">Manage backups, updates, and logs with zero terminal commands.</p>
+    <p id="jfMsg" style="color:var(--ok-fg);font-weight:600;margin-top:0;">Manage backups (keeps newest 3), updates, and logs with zero terminal commands.</p>
     <div style="display:flex;flex-wrap:wrap;gap:.6rem;margin-bottom:1rem;">
       <button type="button" class="btn-primary" id="jfBakBtn" onclick="jfBak()">💾 Create Safe Backup</button>
       <button type="button" id="jfImgBtn" onclick="jfImg()">⬆️ Update Jellyfin Image</button>
@@ -297,41 +170,356 @@
       <pre id="jfPre" style="background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:.75rem;max-height:220px;overflow:auto;font-size:.78rem;white-space:pre-wrap;">Loading...</pre>
     </details>
   </dialog>
+
+  <dialog id="guardModal" style="max-width:480px;">
+    <h3 id="guardTitle" style="margin-top:0;">Confirm Action</h3>
+    <p id="guardDesc" style="color:var(--muted);"></p>
+    <label style="display:flex;align-items:center;gap:0.65rem;min-height:44px;padding:0.5rem;border:1px solid var(--border);border-radius:6px;margin:0.75rem 0;cursor:pointer;">
+      <input type="checkbox" id="guardCb" style="width:22px;height:22px;margin:0;" onchange="document.getElementById('guardGo').disabled=!this.checked">
+      <span id="guardLbl">I understand and want to continue</span>
+    </label>
+    <div class="modal-btns">
+      <button type="button" onclick="document.getElementById('guardModal').close()">Cancel</button>
+      <button type="button" id="guardGo" class="btn-primary" disabled>Continue</button>
+    </div>
+  </dialog>
+
+  <footer><span>AID v{{ version }} — Simple home server hub</span><span>{{ t.feedback_prompt }}: <a href="#" onclick="openBlindEmail(event)">✉️ Email Feedback</a> &nbsp;|&nbsp; <a id="fbLink" href="#" target="_blank" rel="noopener">GitHub Feedback Form</a></span></footer>
+  <div id="toast" role="status"></div>
+
   <script>
-    function openJfModal(){document.getElementById("jfModal").showModal();jfLoad();jfLog();}
-    async function jfLoad(){const b=document.getElementById("jfList");try{const d=await(await fetch("/api/jellyfin/backups")).json();b.innerHTML=(!d.backups||!d.backups.length)?"No backups yet.":d.backups.map(x=>`<div style="display:flex;justify-content:space-between;align-items:center;padding:.35rem 0;border-bottom:1px solid var(--border);"><span>${x.name} (${x.size_mb} MB)</span><button type="button" onclick="jfRes('${x.name}')">Restore</button></div>`).join("");}catch(e){b.textContent="Error loading backups.";}}
-    async function jfBak(){const m=document.getElementById("jfMsg"),b=document.getElementById("jfBakBtn");b.disabled=true;m.textContent="Pausing Jellyfin briefly for cold backup...";try{const d=await(await fetch("/api/jellyfin/backup",{method:"POST"})).json();m.textContent=d.message||"Done.";jfLoad();loadApps();}catch(e){m.textContent="Backup failed.";}b.disabled=false;}
-    async function jfRes(n){openGuard("Restore " + n + "?", "Restore Jellyfin from backup " + n + "? Your current config will be backed up first.", "Yes, restore this backup", () => _doJfRes(n)); return; } async function _doJfRes(n) {const m=document.getElementById("jfMsg");m.textContent="Restoring "+n+"...";try{const d=await(await fetch("/api/jellyfin/restore",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({filename:n})})).json();m.textContent=d.message||"Restored.";loadApps();}catch(e){m.textContent="Restore failed.";}}
-    async function jfImg(){const m=document.getElementById("jfMsg"),b=document.getElementById("jfImgBtn");b.disabled=true;m.textContent="Pulling latest Jellyfin image...";try{const d=await(await fetch("/api/jellyfin/update-image",{method:"POST"})).json();m.textContent=d.message||"Updated.";loadApps();}catch(e){m.textContent="Update failed.";}b.disabled=false;}
-    async function jfLog(){const p=document.getElementById("jfPre");try{const d=await(await fetch("/api/jellyfin/logs")).json();p.textContent=d.logs||"No logs.";}catch(e){p.textContent="Error loading logs.";}}
+    const LANG = "{{ lang }}";
+    let UPDATE_MAP = {}, CURRENT_APPS = [], ORDER_DRAFT = [];
+    const T = {{ t | tojson }};
+    let opsOpen = localStorage.getItem("aid_ops_open") === "1";
+    let quietOn = localStorage.getItem("aid_quiet") === "1";
+    document.getElementById("fbLink").href = "https:/" + "/https://github.com";
+
+    const APP_SVGS = {
+      jellyfin: `<svg viewBox="0 0 64 64" width="44" height="44" style="flex-shrink:0"><rect width="64" height="64" rx="12" fill="#6D28D9"/><path d="M32 13C24 13 13 41 17 47C21 53 43 53 47 47C51 41 40 13 32 13Z" stroke="#FFF" stroke-width="4" fill="#A78BFA" fill-opacity="0.35"/><polygon points="28,26 40,33 28,40" fill="#FFF"/></svg>`,
+      abr: `<svg viewBox="0 0 64 64" width="44" height="44" style="flex-shrink:0"><rect width="64" height="64" rx="12" fill="#0F766E"/><rect x="13" y="21" width="38" height="22" rx="5" stroke="#FFF" stroke-width="3.5" fill="none"/><path d="M21 32H37M32 27L37 32L32 37" stroke="#5EEAD4" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+      ave: `<svg viewBox="0 0 64 64" width="44" height="44" style="flex-shrink:0"><rect width="64" height="64" rx="12" fill="#B45309"/><rect x="14" y="18" width="36" height="28" rx="4" stroke="#FFF" stroke-width="3.5" fill="none"/><polygon points="27,25 40,32 27,39" fill="#FDE68A"/></svg>`,
+      avf: `<svg viewBox="0 0 64 64" width="44" height="44" style="flex-shrink:0"><rect width="64" height="64" rx="12" fill="#0369A1"/><circle cx="29" cy="29" r="12" stroke="#FFF" stroke-width="3.5" fill="none"/><line x1="38" y1="38" x2="49" y2="49" stroke="#7DD3FC" stroke-width="4" stroke-linecap="round"/></svg>`,
+      custom: `<svg viewBox="0 0 64 64" width="44" height="44" style="flex-shrink:0"><rect width="64" height="64" rx="12" fill="#334155"/><circle cx="32" cy="32" r="16" stroke="#FFF" stroke-width="3.5" fill="none"/><path d="M16 32H48M32 16C37 21 37 43 32 48M32 16C27 21 27 43 32 48" stroke="#94A3B8" stroke-width="2.5" fill="none"/></svg>`
+    };
+
+    function openGuard(title, desc, label, onConfirm) {
+      const dlg = document.getElementById("guardModal");
+      document.getElementById("guardTitle").textContent = title;
+      document.getElementById("guardDesc").textContent = desc;
+      document.getElementById("guardLbl").textContent = label;
+      const cb = document.getElementById("guardCb"), go = document.getElementById("guardGo");
+      cb.checked = false; go.disabled = true;
+      go.onclick = () => { dlg.close(); onConfirm(); };
+      dlg.showModal();
+    }
+    function toast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg; el.style.display = "block";
+      setTimeout(() => { el.style.display = "none"; }, 3800);
+    }
+    function resolveAppUrl(app) {
+      const h = window.location.hostname, p = window.location.protocol;
+      if (!app.url) return app.port ? p + "//" + h + ":" + app.port : "#";
+      if (app.url.startsWith(":")) return p + "//" + h + app.url;
+      return app.url.startsWith("http") ? app.url : p + "//" + app.url;
+    }
+    async function smartOpenCard(ev, app) {
+      const targetUrl = resolveAppUrl(app);
+      if (app.state === "running" || !app.container_name) return;
+      ev.preventDefault();
+      const dlg = document.getElementById("updateModal");
+      document.getElementById("updTitle").textContent = "Starting " + app.name + "...";
+      document.getElementById("updBody").textContent = "Waking " + app.name + " — tab opens automatically.";
+      document.getElementById("updActionBtn").style.display = "none";
+      dlg.showModal();
+      await fetch("/api/container/" + encodeURIComponent(app.container_name) + "/start", { method: "POST" });
+      for (let i = 0; i < 20; i++) {
+        await new Promise(r => setTimeout(r, 600));
+        try {
+          const c = new AbortController(); setTimeout(() => c.abort(), 450);
+          await fetch(targetUrl, { mode: "no-cors", signal: c.signal });
+          dlg.close(); loadApps(); window.open(targetUrl, "_blank", "noopener"); return;
+        } catch (e) {}
+      }
+      document.getElementById("updBody").textContent = app.name + " is still starting. Click Open in a moment.";
+    }
+    async function checkAutoBadges() {
+      try {
+        const r = await fetch("/api/updates-summary");
+        if (!r.ok) return;
+        UPDATE_MAP = (await r.json()).updates || {};
+        if (UPDATE_MAP.aid?.available) document.getElementById("menuBtn").textContent = "☰ Menu ●";
+        loadApps();
+      } catch (e) {}
+    }
+    async function loadApps() {
+      const data = await (await fetch("/api/apps?lang=" + LANG)).json();
+      CURRENT_APPS = data.apps || [];
+      const grid = document.getElementById("appsGrid");
+      grid.innerHTML = "";
+      for (const app of CURRENT_APPS) {
+        const isRun = app.state === "running";
+        const badge = `<span class="badge ${isRun ? "badge-running" : "badge-stopped"}">`
+                    + `${isRun ? ("● " + (app.live_detail || T.status_running)) : ("■ " + T.status_stopped)}</span>`;
+        const ctrl = app.can_control
+          ? (isRun
+              ? `<button onclick="openGuard('Stop ${app.name}?','Safely stop ${app.name}?','Yes, stop',`
+                + `()=>controlContainer('${app.container_name}','stop'))">⏹ ${T.stop_btn}</button>`
+              : `<button onclick="controlContainer('${app.container_name}','start')">▶ ${T.start_btn}</button>`)
+          : "";
+        const hasUpd = UPDATE_MAP[app.id]?.available;
+        const jfBtn = app.id === "jellyfin" ? `<button onclick="openJfModal()">⚙️ Manage</button>` : "";
+        const upd = app.managed
+          ? `<button class="${hasUpd ? 'btn-update-ready' : ''}" `
+            + `onclick="openUpdateModal('${app.container_name || app.id}','${app.name}')">`
+            + `${hasUpd ? '⬆★ Update Ready' : ('⬆ ' + T.update_app_btn)}</button>`
+          : "";
+        const del = !app.builtin
+          ? `<button onclick="openGuard('Remove ${app.name}?','Remove ${app.name} from dashboard?','Yes, remove',`
+            + `()=>removeApp('${app.id}'))">✕ ${T.remove_btn}</button>`
+          : "";
+        const card = document.createElement("div");
+        card.className = "app-card";
+        card.innerHTML = `<div class="app-top">${APP_SVGS[app.id] || APP_SVGS.custom}`
+          + `<h2 class="app-name" title="${app.description || ""}">${app.name}</h2></div>`
+          + `<div class="app-actions"><a class="btn btn-primary" href="${resolveAppUrl(app)}" `
+          + `onclick="smartOpenCard(event,${JSON.stringify(app).replace(/"/g, '&quot;')})">↗ ${T.open_app}</a>`
+          + `${ctrl}${jfBtn}${upd}${badge}${del}</div>`;
+        grid.appendChild(card);
+      }
+    }
+    async function controlContainer(name, action) {
+      toast(action.toUpperCase() + ": " + name + "...");
+      const r = await fetch("/api/container/" + encodeURIComponent(name) + "/" + action, { method: "POST" });
+      const d = await r.json().catch(() => ({}));
+      toast(d.message || (name + " updated"));
+      setTimeout(loadApps, 1200);
+      if (opsOpen) setTimeout(loadOps, 1200);
+    }
+    function openOrderModal() {
+      ORDER_DRAFT = CURRENT_APPS.map(a => ({ id: a.id, name: a.name }));
+      renderOrderList();
+      document.getElementById("orderModal").showModal();
+    }
+    function renderOrderList() {
+      document.getElementById("orderList").innerHTML = ORDER_DRAFT.map((x, i) =>
+        `<div style="display:flex;justify-content:space-between;align-items:center;background:var(--bg);`
+        + `border:1px solid var(--border);border-radius:8px;padding:.55rem .75rem;">`
+        + `<strong>${i + 1}. ${x.name}</strong><div style="display:flex;gap:.35rem;">`
+        + `<button type="button" ${i === 0 ? "disabled" : ""} onclick="moveOrderItem(${i},-1)">▲</button>`
+        + `<button type="button" ${i === ORDER_DRAFT.length - 1 ? "disabled" : ""} onclick="moveOrderItem(${i},1)">▼</button>`
+        + `</div></div>`
+      ).join("");
+    }
+    function moveOrderItem(i, d) {
+      const t = i + d;
+      if (t < 0 || t >= ORDER_DRAFT.length) return;
+      [ORDER_DRAFT[i], ORDER_DRAFT[t]] = [ORDER_DRAFT[t], ORDER_DRAFT[i]];
+      renderOrderList();
+    }
+    async function saveCardOrder() {
+      const r = await fetch("/api/apps/order", {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ order: ORDER_DRAFT.map(x => x.id) })
+      });
+      if (r.ok) { document.getElementById("orderModal").close(); toast("Card order saved!"); loadApps(); }
+    }
+    function openQuadletModal() {
+      document.getElementById("qOut").style.display = "none";
+      document.getElementById("quadletModal").showModal();
+    }
+    function toggleQuadletFields() {
+      const k = document.getElementById("qKind").value;
+      document.getElementById("qContainerFields").style.display = (k === "container" || k === "pod") ? "block" : "none";
+      document.getElementById("qNetworkFields").style.display = k === "network" ? "block" : "none";
+    }
+    async function generateQuadlet() {
+      const p = {
+        kind: document.getElementById("qKind").value, name: document.getElementById("qName").value,
+        image: document.getElementById("qImage").value, port: document.getElementById("qPort").value,
+        volume: document.getElementById("qVol").value, network: document.getElementById("qNet").value,
+        subnet: document.getElementById("qSubnet").value, scope: document.getElementById("qScope").value
+      };
+      const r = await fetch("/api/quadlet/generate", {
+        method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(p)
+      });
+      const d = await r.json(); const out = document.getElementById("qOut");
+      if (!r.ok) { toast(d.detail || "Check fields."); return; }
+      out.style.display = "block";
+      out.textContent = (d.written ? "Saved to " : "Copy to ") + d.path + "\n\n" + d.content;
+      toast(d.written ? ("Saved " + d.path) : "Quadlet generated!");
+    }
+    async function openPathsModal() {
+      const dlg = document.getElementById("pathsModal"), box = document.getElementById("pathsList");
+      box.innerHTML = "Loading..."; dlg.showModal();
+      const d = await (await fetch("/api/paths")).json();
+      box.innerHTML = (d.paths || []).map(p =>
+        `<div style="display:flex;justify-content:space-between;align-items:center;gap:.5rem;`
+        + `background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:.55rem .75rem;">`
+        + `<div><div style="font-size:.82rem;color:var(--muted);">${p.label}</div><code>${p.path}</code></div>`
+        + `<button type="button" onclick="navigator.clipboard.writeText('${p.path}');toast('Copied ${p.path}')">📋 Copy</button></div>`
+      ).join("");
+    }
+    async function openUpdateModal(target, label) {
+      const dlg = document.getElementById("updateModal"), title = document.getElementById("updTitle");
+      const body = document.getElementById("updBody"), btn = document.getElementById("updActionBtn");
+      title.textContent = label + " — Update"; body.textContent = "Checking..."; btn.style.display = "none"; dlg.showModal();
+      try {
+        const d = await (await fetch("/api/version/" + encodeURIComponent(target))).json();
+        if (d.update_available) {
+          body.textContent = "Ready to update " + label + (d.remote ? " (v" + d.remote + ")" : "") + ". Backups are saved automatically.";
+          btn.style.display = "inline-flex";
+          btn.onclick = async () => {
+            btn.disabled = true;
+            const o = await (await fetch("/api/upgrade/" + encodeURIComponent(target), { method: "POST" })).json();
+            body.textContent = o.message || "Upgrade started!"; btn.style.display = "none"; btn.disabled = false;
+          };
+        } else { body.textContent = label + " is up to date (v" + d.local + ")."; }
+      } catch (e) { body.textContent = "Could not check remote version."; }
+    }
+    async function saveOutsideApp(e) {
+      e.preventDefault();
+      const body = {
+        name: document.getElementById("newAppName").value,
+        url: document.getElementById("newAppUrl").value,
+        container_name: document.getElementById("newAppContainer").value,
+        description: document.getElementById("newAppDesc").value,
+        icon: document.getElementById("newAppIcon").value
+      };
+      const r = await fetch("/api/apps", {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(body)
+      });
+      if (r.ok) {
+        document.getElementById("addModal").close();
+        e.target.reset(); toast("App added!"); loadApps();
+      }
+    }
+    async function removeApp(id) {
+      await fetch("/api/apps/" + encodeURIComponent(id), { method: "DELETE" });
+      loadApps();
+    }
+    function mkBar(label, val, pct) {
+      return `<div class="bar-wrap"><div class="bar-label">`
+        + `<span>${label}</span><span>${val}</span></div>`
+        + `<div class="bar-track"><div class="bar-fill" `
+        + `style="width:${pct}%"></div></div></div>`;
+    }
+    async function loadOps() {
+      const data = await (await fetch("/api/ops")).json();
+      const cpuPct = Math.min(100, Math.round((data.cpu.load1 / data.cpu.cores) * 100));
+      let h = mkBar(T.cpu_load, `${data.cpu.load1} (${data.cpu.cores} cores)`, cpuPct);
+      h += mkBar(T.memory_usage, `${data.memory.used_gb} / ${data.memory.total_gb} GB (${data.memory.pct}%)`, data.memory.pct);
+      h += `<div style="font-size:.85rem;font-weight:600;margin:.6rem 0 .35rem;color:var(--muted)">${T.storage_mounts}</div>`;
+      for (const m of data.mounts) {
+        h += mkBar(m.path, `${m.used_gb} / ${m.total_gb} GB (${m.pct}%)`, m.pct);
+      }
+      document.getElementById("opsSystemBody").innerHTML = h;
+      document.getElementById("opsServicesBody").innerHTML = !data.containers.length
+        ? `<div style="color:var(--muted);font-size:.88rem">No active containers detected.</div>`
+        : data.containers.map(c => `<div class="svc-row"><span><strong>${c.name}</strong></span>`
+            + `<span>${c.state === "running" ? ("● " + c.uptime) : ("■ " + T.status_stopped)}</span></div>`).join("");
+    }
+    function toggleOps() {
+      opsOpen = !opsOpen;
+      localStorage.setItem("aid_ops_open", opsOpen ? "1" : "0");
+      applyOpsState();
+    }
+    function applyOpsState() {
+      const p = document.getElementById("opsPanel"), l = document.getElementById("opsState");
+      if (opsOpen) { p.classList.add("open"); l.textContent = "ON"; loadOps(); }
+      else { p.classList.remove("open"); l.textContent = "OFF"; }
+    }
+    function applyThrottleState() {
+      document.getElementById("throttleState").textContent = quietOn ? "ON" : "OFF";
+    }
+    async function toggleThrottle() {
+      quietOn = !quietOn;
+      localStorage.setItem("aid_quiet", quietOn ? "1" : "0");
+      applyThrottleState();
+      await fetch("/api/throttle/" + (quietOn ? "quiet" : "normal"), { method: "POST" });
+      toast(quietOn ? "Quiet Mode ON: background tools throttled." : "Quiet Mode OFF: normal speed.");
+    }
+    function openBlindEmail(e) {
+      e.preventDefault();
+      const a = ["deadlinkuser", "proton.me"].join("@");
+      const sub = encodeURIComponent("AID Feedback (v{{ version }})");
+      window.open("mailto:" + a + "?subject=" + sub, "_blank", "noopener");
+    }
+    function toggleTheme() {
+      const r = document.documentElement;
+      const n = r.getAttribute("data-theme") === "dark" ? "light" : "dark";
+      r.setAttribute("data-theme", n);
+      localStorage.setItem("aid_theme", n);
+    }
+    function applyScale(pct) {
+      const c = Math.max(90, Math.min(135, pct));
+      document.documentElement.style.fontSize = c + "%";
+      const l = document.getElementById("scaleVal");
+      if (l) l.textContent = c + "%";
+      localStorage.setItem("aid_scale", String(c));
+    }
+    function stepScale(d) {
+      applyScale(parseInt(localStorage.getItem("aid_scale") || "100", 10) + d);
+    }
+    function openJfModal() {
+      document.getElementById("jfModal").showModal();
+      jfLoad(); jfLog();
+    }
+    async function jfLoad() {
+      const b = document.getElementById("jfList");
+      try {
+        const d = await (await fetch("/api/jellyfin/backups")).json();
+        if (!d.backups || !d.backups.length) { b.textContent = "No backups yet."; return; }
+        b.innerHTML = d.backups.map(x =>
+          `<div style="display:flex;justify-content:space-between;align-items:center;padding:.35rem 0;">`
+          + `<span>${x.name} (${x.size_mb} MB)</span>`
+          + `<button type="button" onclick="_doJfRes(${JSON.stringify(x.name)})">Restore</button></div>`
+        ).join("");
+      } catch (e) { b.textContent = "Error loading backups."; }
+    }
+    async function jfBak() {
+      const m = document.getElementById("jfMsg"), b = document.getElementById("jfBakBtn");
+      b.disabled = true; m.textContent = "Pausing Jellyfin briefly for cold backup...";
+      try {
+        const d = await (await fetch("/api/jellyfin/backup", { method: "POST" })).json();
+        m.textContent = d.message || "Done."; jfLoad(); loadApps();
+      } catch (e) { m.textContent = "Backup failed."; }
+      b.disabled = false;
+    }
+    async function _doJfRes(n) {
+      if (!confirm("Restore Jellyfin from " + n + "? Current config will be backed up first.")) return;
+      const m = document.getElementById("jfMsg"); m.textContent = "Restoring " + n + "...";
+      try {
+        const d = await (await fetch("/api/jellyfin/restore", {
+          method: "POST", headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ filename: n })
+        })).json();
+        m.textContent = d.message || "Restored."; loadApps();
+      } catch (e) { m.textContent = "Restore failed."; }
+    }
+    async function jfImg() {
+      const m = document.getElementById("jfMsg"), b = document.getElementById("jfImgBtn");
+      b.disabled = true; m.textContent = "Pulling latest Jellyfin image...";
+      try {
+        const d = await (await fetch("/api/jellyfin/update-image", { method: "POST" })).json();
+        m.textContent = d.message || "Updated."; loadApps();
+      } catch (e) { m.textContent = "Update failed."; }
+      b.disabled = false;
+    }
+    async function jfLog() {
+      const p = document.getElementById("jfPre");
+      try {
+        const d = await (await fetch("/api/jellyfin/logs")).json();
+        p.textContent = d.logs || "No logs.";
+      } catch (e) { p.textContent = "Error loading logs."; }
+    }
+    const savedTheme = localStorage.getItem("aid_theme");
+    if (savedTheme) document.documentElement.setAttribute("data-theme", savedTheme);
+    applyScale(parseInt(localStorage.getItem("aid_scale") || "100", 10));
+    applyThrottleState(); applyOpsState(); loadApps(); checkAutoBadges();
+    setInterval(() => { loadApps(); if (opsOpen) loadOps(); }, 10000);
   </script>
-
-<dialog id="guardModal" style="max-width:480px; width:92%; background:var(--surface); color:var(--text); border:1px solid var(--border); border-radius:10px; padding:1.25rem;">
-  <h3 id="guardTitle" style="margin-top:0;">Confirm Action</h3>
-  <p id="guardDesc" style="color:var(--muted);"></p>
-  <label style="display:flex; align-items:center; gap:0.65rem; min-height:44px; padding:0.5rem; border:1px solid var(--border); border-radius:6px; margin:0.75rem 0; cursor:pointer;">
-    <input type="checkbox" id="guardCb" style="width:22px; height:22px;" onchange="document.getElementById('guardGo').disabled=!this.checked">
-    <span id="guardLbl">I understand and want to continue</span>
-  </label>
-  <div style="display:flex; justify-content:flex-end; gap:0.6rem;">
-    <button type="button" id="guardCancel" onclick="document.getElementById('guardModal').close()">Cancel</button>
-    <button type="button" id="guardGo" style="background:#dc2626; color:#fff;" disabled>Confirm</button>
-  </div>
-</dialog>
-<script>
-let _gAction = null;
-function openGuard(title, desc, label, fn) {
-  _gAction = fn;
-  document.getElementById('guardTitle').textContent = title;
-  document.getElementById('guardDesc').textContent = desc;
-  document.getElementById('guardLbl').textContent = label;
-  const cb = document.getElementById('guardCb'), go = document.getElementById('guardGo');
-  cb.checked = false; go.disabled = true;
-  go.onclick = () => { document.getElementById('guardModal').close(); if (_gAction) _gAction(); };
-  document.getElementById('guardModal').showModal();
-  document.getElementById('guardCancel').focus();
-}
-</script>
-
 </body>
 </html>
