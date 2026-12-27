@@ -209,6 +209,7 @@
       if (!cb.checked) return;
       document.getElementById("guardModal").close();
       if (GUARD_FN) { const fn = GUARD_FN; GUARD_FN = null; fn(); }
+    }
     function openGuard(title, desc, label, onConfirm) {
       const dlg = document.getElementById("guardModal");
       document.getElementById("guardTitle").textContent = title;
