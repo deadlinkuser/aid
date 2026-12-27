@@ -345,16 +345,14 @@ async def api_container_action(request: Request, container_name: str, action: st
     if action not in ("start", "stop", "restart") or not re.match(r"^[a-zA-Z0-9_.-]+$", container_name):
         raise HTTPException(status_code=400, detail="Invalid request")
     (DATA_DIR / ".control_requested").write_text(f"{action}:{container_name}\n", encoding="utf-8")
-    if action == "start":
-        code, _ = _podman_api("POST", f"/containers/{container_name}/start", timeout=10.0)
-        if code in (200, 204, 304):
-            return {"ok": True, "message": f"{container_name}: started."}
-        for _ in range(16):
-            time.sleep(0.5)
-            if _get_containers_map().get(container_name.lower(), {}).get("state") == "running":
-                return {"ok": True, "message": f"{container_name}: started via service."}
-        return {"ok": True, "message": f"Starting {container_name} service..."}
-    q = "?t=15"
+    if container_name.lower() in ("abr", "ave", "avf", "jellyfin"):
+        want = "running" if action in ("start", "restart") else "stopped"
+        for _ in range(20):
+            time.sleep(0.4)
+            if _get_containers_map().get(container_name.lower(), {}).get("state", "stopped") == want:
+                return {"ok": True, "message": f"{container_name}: {action} completed."}
+        return {"ok": True, "message": f"{container_name}: {action} requested."}
+    q = "?t=15" if action in ("stop", "restart") else ""
     code, raw = _podman_api("POST", f"/containers/{container_name}/{action}{q}", timeout=20.0)
     if code < 400 or code in (304, 404):
         return {"ok": True, "message": f"{container_name}: {action} completed."}

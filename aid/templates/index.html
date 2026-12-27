@@ -175,7 +175,7 @@
     <h3 id="guardTitle" style="margin-top:0;">Confirm Action</h3>
     <p id="guardDesc" style="color:var(--muted);"></p>
     <label style="display:flex;align-items:center;gap:0.65rem;min-height:44px;padding:0.5rem;border:1px solid var(--border);border-radius:6px;margin:0.75rem 0;cursor:pointer;">
-      <input type="checkbox" id="guardCb" style="width:22px;height:22px;margin:0;" onchange="document.getElementById('guardGo').disabled=!this.checked">
+      <input type="checkbox" id="guardCb" style="width:22px;height:22px;margin:0;" onchange="const b=document.getElementById('guardGo');b.disabled=!this.checked;if(this.checked)b.removeAttribute('disabled')">
       <span id="guardLbl">I understand and want to continue</span>
     </label>
     <div class="modal-btns">
@@ -209,8 +209,8 @@
       document.getElementById("guardDesc").textContent = desc;
       document.getElementById("guardLbl").textContent = label;
       const cb = document.getElementById("guardCb"), go = document.getElementById("guardGo");
-      cb.checked = false; go.disabled = true;
-      go.onclick = () => { dlg.close(); onConfirm(); };
+      cb.checked = false; go.disabled = true; go.setAttribute("disabled", "disabled");
+      go.onclick = () => { if (!cb.checked) return; dlg.close(); onConfirm(); };
       dlg.showModal();
     }
     function toast(msg) {
